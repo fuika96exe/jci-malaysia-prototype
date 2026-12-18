@@ -33,7 +33,7 @@ const members = [
   ['Wong Mei Ling','Bloom Florist','Retail','JCI Ipoh','Northern','Corporate gifts & flowers','Hotels & event venues'],
   ['Hafiz Kamal','Kamal Realty','Property','JCI Kuantan','East Coast','Commercial property agency','Investors & SMEs expanding'],
   ['Sarah Chong','SC Interior Design','Property','JCI Kuching','Sabah & Sarawak','Office & retail fit-outs','Property owners'],
-  ['Vincent Chai','Kopi Kita Café','Food & Beverage','JCI Johor Bahru Entrepreneur','Southern','Catering for events up to 300 pax','Event organisers & offices'],
+  ['Vincent Chai','Kopi Kita Café','Food & Beverage','JCI Kuching','Sabah & Sarawak','Catering for events up to 300 pax','Event organisers & offices'],
   ['Amir Zulkifli','Dapur Amir','Food & Beverage','JCI Kota Bharu','East Coast','Halal frozen food supply','Retailers & distributors'],
   ['Kelvin Ooi','Tct Motor','Technology','JCI Penang','Northern','Fleet GPS & IoT tracking','Logistics companies'],
   ['Michelle Teo','CloudNest Solutions','Technology','JCI Kuala Lumpur','Central','Websites, apps & cloud setup','Traditional SMEs going digital'],
@@ -44,7 +44,7 @@ const products = [['2027 Rise as One T-Shirt','RM58.00','JCIM TEE'],["JCI Leader
 
 // ---------- Shared pieces ----------
 const tabs = [['home','⌂','Home'],['events','▦','Events'],['directory','⌕','Directory'],['more','☰','More']];
-const navOwner = { detail:'events', shop:'more', cart:'more', id:'more' };
+const navOwner = { detail:'events', shop:'more', cart:'more' };
 const nav = () => `<nav class="nav">${tabs.map(([p,i,l])=>`<button class="${(navOwner[state.page]||state.page)===p?'selected':''}" onclick="go('${p}')" aria-label="${l}">${i}<small>${l}</small></button>`).join('')}</nav>`;
 const header = (title, back, extra='') => `<header class="top">${back?`<button class="back" onclick="go('${back}')" aria-label="Back">‹</button>`:'<span></span>'}<h1>${title}</h1>${extra||'<span></span>'}</header>`;
 const initials = n => n.replace(/^Dr\.\s*/,'').split(' ').map(w=>w[0]).slice(0,2).join('');
@@ -60,14 +60,14 @@ function home(){
   const next = events.find(isReg);
   // Non-featured first so this list doesn't just repeat the carousel above
   const open = events.filter(e=>!isReg(e)).sort((a,b)=>(a.featured?1:0)-(b.featured?1:0)).slice(0,3);
-  const quick = [["openMyEvents()",'▦','My Events'],["go('directory')",'⌕','Find Partners'],["openSheet('contact')",'☎','Contact Us']];
+  const quick = [["openMyEvents()",'▦','My Events'],["go('directory')",'⌕','Find Partners']];
   return `<section class="screen">
     <div class="home-top"><div class="brand">JCI <span class="shield">◈</span></div><button class="icon-btn" onclick="toast('No new notifications')" aria-label="Notifications">🔔</button></div>
     <div class="greet"><span>Good morning,</span><h1>Vincent Chai 👋</h1></div>
     <div class="row-title"><h2>Featured Events</h2></div>
     <div class="featured">${featured.map(e=>`<article class="feature-card cover-${e.cover}" onclick="openEvent(${e.id})"><span class="pill">${e.scope}</span><h2>${e.title}</h2><p>${e.date}<br>⌖ ${e.place}</p><button class="feature-cta ${isReg(e)?'done':''}" onclick="event.stopPropagation();${isReg(e)?`openEvent(${e.id})`:`openRegister(${e.id})`}">${isReg(e)?'Registered ✓':'Register Now'}</button></article>`).join('')}</div>
     ${next?`<button class="next-event" onclick="openEvent(${next.id})"><span>Your next event</span><b>${next.title}</b><small>${next.date} · ${next.place}</small><em>›</em></button>`:''}
-    <div class="quick-grid three">${quick.map(([fn,i,l])=>`<button class="quick" onclick="${fn}"><div class="quick-icon">${i}</div>${l}</button>`).join('')}</div>
+    <div class="quick-grid two">${quick.map(([fn,i,l])=>`<button class="quick" onclick="${fn}"><div class="quick-icon">${i}</div>${l}</button>`).join('')}</div>
     <div class="row-title"><h2>Open for Registration</h2><button onclick="go('events')">View All</button></div>
     ${open.map(eventCard).join('')}
   </section>`;
@@ -75,7 +75,7 @@ function home(){
 
 function eventsPage(){
   const list = events.filter(e=>(state.tab==='All'||e.cat===state.tab)&&(!state.myOnly||isReg(e)));
-  return `<section class="screen">${header('Events')}
+  return `<section class="screen"><div class="page-top"></div>
     <div class="segment"><button class="${state.myOnly?'':'on'}" onclick="state.myOnly=false;render(true)">All Events</button><button class="${state.myOnly?'on':''}" onclick="state.myOnly=true;render(true)">My Events (${state.registered.size})</button></div>
     <div class="search-row"><label class="search">⌕<input placeholder="Search events…" oninput="liveSearch(this.value,'.event-card')"></label><button class="filter-button" onclick="openSheet('filter')" aria-label="Filter">☷</button></div>
     <div class="tabs">${['All','Program','Skill Development','Event','Project'].map(x=>`<button class="tab ${state.tab===x?'active':''}" onclick="state.tab='${x}';render(true)">${x}</button>`).join('')}</div>
@@ -87,7 +87,7 @@ function detail(){
   const e = events[state.eventId], reg = isReg(e);
   return `<section class="screen detail-screen">${header('Event Details','events')}
     <div class="detail-hero cover-${e.cover}">${e.short}</div>
-    <div class="detail"><span class="pill">${e.scope}</span><h1>${e.title}</h1><p class="organizer">Organized by ${e.organizer}</p>
+    <div class="detail"><span class="pill">${e.scope}</span><h1>${e.title}</h1><p class="organizer">Organized by ${e.organizer}</p><button class="organizer-contact" onclick="openSheet('organizer')">☎ Contact Organizer</button>
       <div class="price-big">${e.price}</div>
       <div class="info-line"><span>▣</span><div>${e.date}</div></div>
       <div class="info-line"><span>⌖</span><div>${e.place}<br><span class="link" onclick="toast('Map prototype')">View on Map</span></div></div>
@@ -113,27 +113,26 @@ function directory(){
   </section>`;
 }
 
-function idPage(){
+// Digital ID: shown as a pop-up from the floating button on the More page
+function idSheet(){
   let cells=''; for(let i=0;i<121;i++){ const on=((i*37+i*i*7)%5)<2 || [0,1,2,10,11,12,22,110,111,112,120].includes(i); cells+=`<i class="${on?'on':''}"></i>`; }
-  return `<section class="screen">${header('Digital ID','more')}
-    <div class="id-card"><div class="id-top"><div class="brand">JCI <span class="shield">◈</span></div><small>Malaysia</small></div>
-      <div class="id-person"><div class="settings-avatar">VC</div><div><b>Vincent Chai</b><span>JCI Johor Bahru Entrepreneur</span></div></div>
+  return `<div class="id-card"><div class="id-top"><div class="brand">JCI <span class="shield">◈</span></div><small>Malaysia</small></div>
+      <div class="id-person"><div class="settings-avatar">VC</div><div><b>Vincent Chai</b><span>JCI Kuching</span></div></div>
       <div class="id-grid"><div><small>Member No.</small><b>JCIM-028-0179</b></div><div><small>Status</small><b class="active-status">Active</b></div><div><small>Member since</small><b>2024</b></div><div><small>Valid until</small><b>31 Dec 2027</b></div></div>
     </div>
     <div class="qr-box"><div class="qr">${cells}</div><p>Show this code at event check-in</p></div>
-  </section>`;
+    <button class="secondary sheet-close" onclick="closeSheet()">Close</button>`;
 }
 
 function more(){
   const row = (fn,i,t,s='',end='<em>›</em>') => `<button class="more-row" onclick="${fn}"><i>${i}</i><span><b>${t}</b>${s?`<small>${s}</small>`:''}</span>${end}</button>`;
-  return `<section class="screen more-page">${header('More')}
-    <div class="member-summary"><div class="settings-avatar">VC</div><div><b>Vincent Chai</b><span>vincentcwx2024@gmail.com</span><small>JCI Johor Bahru Entrepreneur</small></div><button class="profile-arrow" onclick="go('id')" aria-label="Digital ID">▣</button></div>
+  return `<section class="screen more-page"><div class="page-top"></div>
+    <div class="member-summary"><div class="settings-avatar">VC</div><div><b>Vincent Chai</b><span>vincentcwx2024@gmail.com</span><small>JCI Kuching</small></div></div>
     <div class="more-section"><div class="more-heading"><h2>JCI Malaysia</h2></div>
-      <button class="president-card" onclick="toast('National President message prototype')"><div class="leader-photo president-photo">NP</div><div><span>Power of ONE</span><h3>National President's Message</h3><p>Read this year's message</p></div><b>›</b></button>
-      <button class="president-card mt" onclick="toast('Area overview prototype')"><div class="leader-photo">AC</div><div><span>Area Central</span><h3>849 members · 16 LOs</h3><p>Overview of your area</p></div><b>›</b></button>
+      <button class="president-card" onclick="toast('National President message prototype')"><div class="leader-photo president-photo">NP</div><div><span>Power of ONE · National President</span><h3>National President's Message</h3><p class="preview">"This year we rise as one. Every LO, every member and every project adds up to lasting change in our communities…"</p><small class="read-more">Read full message ›</small></div></button>
+      <button class="president-card mt" onclick="toast('Area overview prototype')"><div class="leader-photo">AS</div><div><span>Your Area · Area Sabah &amp; Sarawak</span><h3>Area Overview</h3><p class="preview">Local organisations across the region working together on youth leadership, community projects and business networking…</p><small class="read-more">View area ›</small></div></button>
     </div>
     <div class="more-section"><div class="more-heading"><h2>My JCI</h2></div><div class="explore-section">
-      ${row("go('id')",'▣','Digital ID','Membership card & check-in code')}
       ${row('openMyEvents()','▦','My Events',`${state.registered.size} registered`)}
       ${row("toast('My JCI Career prototype')",'▣','My JCI Career','Positions & trainings')}
       ${row("go('shop')",'♧','JCIM Shop','Merchandise & cart')}
@@ -147,6 +146,7 @@ function more(){
       ${row("toast('Rate the App prototype')",'☆','Rate the App')}
       ${row("toast('Logout is disabled in this prototype')",'⇥','Logout')}
     </div></div>
+    <button class="id-fab" onclick="openSheet('id')" aria-label="Show Digital ID">▣<small>Digital ID</small></button>
   </section>`;
 }
 
@@ -167,17 +167,19 @@ function sheet(){
   if(!state.sheet) return '';
   let body = '';
   if(state.sheet==='filter') body = `<h2>Filter Events</h2>${['Local events','Area events','National events'].map(x=>`<label class="choice"><input type="checkbox"> ${x}</label>`).join('')}<div class="sheet-actions"><button class="secondary" onclick="closeSheet()">Clear</button><button class="primary" onclick="closeSheet();toast('Filters applied')">Show events</button></div>`;
-  if(state.sheet==='contact') body = `<h2>Contact Us</h2><p class="sheet-note">Your LO: <b>JCI Johor Bahru Entrepreneur</b></p>
-    <button class="contact-row" onclick="toast('Opening WhatsApp (prototype)')"><i>✆</i><span><b>WhatsApp LO Secretary</b><small>Fastest reply</small></span><em>›</em></button>
-    <button class="contact-row" onclick="toast('Calling (prototype)')"><i>☎</i><span><b>Call National Secretariat</b><small>Mon – Fri, 9am – 6pm</small></span><em>›</em></button>
-    <button class="contact-row" onclick="toast('Opening email (prototype)')"><i>✉</i><span><b>Email us</b><small>General enquiries</small></span><em>›</em></button>`;
+  if(state.sheet==='id') body = idSheet();
+  if(state.sheet==='organizer'){ const e = events[state.eventId];
+    body = `<h2>Contact Organizer</h2><p class="sheet-note"><b>${e.organizer}</b><br>For questions about ${e.title}</p>
+    <button class="contact-row" onclick="toast('Opening WhatsApp (prototype)')"><i>✆</i><span><b>WhatsApp event PIC</b><small>Person in charge of this event</small></span><em>›</em></button>
+    <button class="contact-row" onclick="toast('Calling (prototype)')"><i>☎</i><span><b>Call organizer</b><small>${e.organizer}</small></span><em>›</em></button>
+    <button class="contact-row" onclick="toast('Opening email (prototype)')"><i>✉</i><span><b>Email organizer</b><small>Event enquiries</small></span><em>›</em></button>`; }
   if(state.sheet==='register'){ const e = events[state.eventId];
     body = `<h2>Register</h2><p class="sheet-note"><b>${e.title}</b><br>${e.date}</p>${e.tickets.map(([n,p],k)=>`<label class="choice ticket"><input type="radio" name="ticket" ${state.ticket===k?'checked':''} onchange="state.ticket=${k}"> <span>${n}</span><b>${p}</b></label>`).join('')}<div class="sheet-actions"><button class="secondary" onclick="closeSheet()">Cancel</button><button class="primary" onclick="confirmRegister()">Confirm</button></div>`; }
   return `<div class="sheet-backdrop" onclick="closeSheet()"></div><div class="sheet"><div class="handle"></div>${body}</div>`;
 }
 
 // ---------- Actions ----------
-const pages = { home, events:eventsPage, detail, directory, id:idPage, more, shop, cart };
+const pages = { home, events:eventsPage, detail, directory, more, shop, cart };
 // keep=true re-renders the same page in place (keeps scroll position); false = fresh page from the top
 function render(keep){
   const sx = keep ? [...document.querySelectorAll('.chips')].map(c=>c.scrollLeft) : [];
