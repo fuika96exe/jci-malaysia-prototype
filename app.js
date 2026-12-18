@@ -1,22 +1,197 @@
 const app = document.querySelector('#app');
-const state = { page:'home', tab:'All', filter:false, cart:0, notifications:false, toast:'' };
+const state = {
+  page: 'home', tab: 'All', myOnly: false, eventId: 0,
+  industry: 0, region: 0, cart: 0, notifications: false,
+  toast: '', sheet: null, ticket: 0, registered: new Set([2])
+};
+
+// ---------- Sample data (illustrative only) ----------
 const events = [
-  {title:'Gather for Sport: Hiking',date:'1 Jan 2026 · 12:00 PM',place:'Bukit Mor, Muar',price:'RSVP',poster:'alt'},
-  {title:'JCIM Inspire 2.0',date:'25 Apr 2026 · 10:30 AM',place:'JCI Kuching Secretariat',price:'MYR 10.00'},
-  {title:'GMM + ASC Celebration',date:'30 Apr 2026 · 7:30 PM',place:'Mount Austin, Johor',price:'MYR 30.00 – MYR 40.00'}
+  { id:0, title:'2027 TOYM Awards Night', short:'TOYM<br>2027', cover:'toym', cat:'Project', scope:'National', date:'18 Sep 2027 · 7:00 PM', place:'Kuala Lumpur', price:'From RM238', organizer:'JCI Malaysia', open:'Member, Alumni, Public', featured:true,
+    about:'The Ten Outstanding Young Malaysians awards night, celebrating young people creating lasting change.', tickets:[['Super Early Bird','RM238'],['Normal','RM288']] },
+  { id:1, title:'JCIM Inspire 2.0', short:'INSPIRE<br>2.0', cover:'inspire', cat:'Skill Development', scope:'Area', date:'23 Jan 2027 · 10:30 AM', place:'JCI Kuching Secretariat', price:'RM10', organizer:'JCI Area Sabah & Sarawak', open:'Member, Alumni', featured:true,
+    about:'A half-day leadership and personal growth session with guest trainers.', tickets:[['Member','RM10'],['Non-member','RM20']] },
+  { id:2, title:'GMM + ASC Celebration', short:'GMM<br>+ ASC', cover:'gmm', cat:'Event', scope:'Local', date:'6 Feb 2027 · 7:30 PM', place:'Mount Austin, Johor', price:'RM30 – RM40', organizer:'JCI Johor Bahru Entrepreneur', open:'Member, Alumni',
+    about:'General members meeting followed by the annual celebration dinner.', tickets:[['Member','RM30'],['Guest','RM40']] },
+  { id:3, title:'Gather for Sport: Hiking', short:'HIKING<br>2027', cover:'hike', cat:'Program', scope:'Local', date:'10 Jan 2027 · 7:00 AM', place:'Bukit Mor, Muar', price:'Free (RSVP)', organizer:'JCI Muar', open:'Member, Alumni, Public', featured:true,
+    about:'A morning hike to meet members from nearby LOs. Bring water and good shoes.', tickets:[['RSVP','Free']] },
+  { id:4, title:'Business Networking Night', short:'BIZ<br>NIGHT', cover:'biz', cat:'Program', scope:'Area', date:'20 Feb 2027 · 7:00 PM', place:'Petaling Jaya', price:'RM50', organizer:'JCI Area Central', open:'Member, Alumni',
+    about:'Short pitches and open networking for members looking for business partners.', tickets:[['Member','RM50']] },
+  { id:5, title:'Public Speaking Workshop', short:'SPEAK<br>UP', cover:'speak', cat:'Skill Development', scope:'Local', date:'6 Mar 2027 · 9:00 AM', place:'JCI Penang Secretariat', price:'RM25', organizer:'JCI Penang', open:'Member, Alumni, Public',
+    about:'Hands-on practice with feedback from certified JCI trainers.', tickets:[['Member','RM25'],['Public','RM45']] }
 ];
-const nav = () => `<nav class="nav">${[['home','⌂','Home'],['events','▦','Events'],['shop','▤','Shop'],['directory','⌕','Directory'],['cart','♧','Cart'],['profile','♙','More']].map(([p,i,l])=>`<button class="${state.page===p?'selected':''}" onclick="go('${p}')" aria-label="${l}">${i}<small>${l}</small></button>`).join('')}</nav>`;
-const pageHeader = (title, back=true) => `<header class="top">${back?`<button class="back" onclick="go('home')">‹</button>`:'<span></span>'}<h1>${title}</h1><span></span></header>`;
-function eventCard(e,i){return `<article class="event-card" onclick="go('detail')"><div class="poster ${e.poster||''}">${i===0?'HIKING<br>2026':i===1?'INSPIRE<br>2.0':'GMM + ASC'}</div><div class="event-info"><span class="pill">Local</span><h3>${e.title}</h3><div class="meta">▣ ${e.date}<br>⌖ ${e.place}</div><div class="price">${e.price}</div></div></article>`}
-function home(){return `<section class="screen"><div class="hero"><div class="brand">JCI <span class="shield">◈</span></div><div class="hero-tools">♧ <span onclick="go('profile')">●</span></div><div class="hero-copy"><div class="hero-script">Together</div><div class="hero-tag">We Create Lasting Change</div><div class="values">PEOPLE　|　OPPORTUNITIES　|　IMPACT</div></div></div><div class="home-card"><div class="eyebrow">Good morning</div><div class="welcome">Welcome back, Vincent Chai 👋</div><b>Quick Access</b><div class="quick-grid"><button class="quick" onclick="go('events')"><div class="quick-icon">▦</div>My Events</button><button class="quick" onclick="go('profile')"><div class="quick-icon">▣</div>My JCI Career</button><button class="quick" onclick="go('directory')"><div class="quick-icon">♧</div>My Connection</button><button class="quick" onclick="toast('No new notifications')"><div class="quick-icon">♧</div>Notifications</button><button class="quick" onclick="showID()"><div class="quick-icon">▣</div>Digital ID</button><button class="quick" onclick="go('shop')"><div class="quick-icon">♧</div>JCIM Shop</button></div></div><div class="home-story"><div class="accreditation"><div><b>JCI Malaysia is a<br><strong>5-Stars Premier Youth<br>Organization</strong></b><small>Affiliated to JCI · Sister National Organization</small></div><span>JCI ◈</span></div><button class="president-message" onclick="toast('National President message prototype')"><div class="home-portrait president-portrait">NP</div><div><b>power of<br><strong>ONE</strong></b><p>Message from<br>JCI Malaysia National President</p></div></button><section class="area-card"><div class="area-logo">JCI<br><b>Area Central</b></div><div><span>Overview Of</span><h2>JCI Malaysia Area Central</h2></div><div class="area-main"><div class="home-portrait area-portrait">AC</div><div class="area-stat"><b>849</b><small>Total Membership</small></div><div class="area-stat"><b>16</b><small>Local Organization</small></div></div><p>Hi everyone, welcome to JCI Malaysia Area Central. Together we build a culture of One, making a meaningful contribution to the communities we serve.</p></section><button class="toym-banner" onclick="toast('TOYM 2026 event prototype')"><div><b>JCI<br><strong>2026 TOYM</strong></b><span>19/9/2026</span></div><div>Project of JCI Malaysia<br><small>Super Early Bird Ticket Price</small><br><b>RM238</b></div></button><div class="products-heading"><h2>Our Products</h2><button onclick="go('shop')">See All</button></div><div class="home-products">${[['2027 Rise as One T-Shirt','RM58.00','JCI TEE'],['JCI Collar Pin','RM16.00','JCI ◈'],['JCIM Batik','RM155.00','BATIK'],["JCIM Leader’s Jacket",'RM139.00','JCI JACKET']].map((p,i)=>`<button class="home-product" onclick="go('shop')"><div class="home-product-img p${i}">${p[2]}</div><b>${p[0]}</b><span>${p[1]}<small>In Stock</small></span></button>`).join('')}</div></div></section>`}
-function eventsPage(){return `<section class="screen">${pageHeader('Events',false)}<div class="search-row"><label class="search">⌕<input placeholder="Search events, topics, or keywords…"></label><button class="filter-button" onclick="openFilter()">☷</button></div><div class="tabs">${['All','Program','Skill Development','Event','Project'].map(x=>`<button class="tab ${state.tab===x?'active':''}" onclick="state.tab='${x}';render()">${x}</button>`).join('')}</div>${state.tab==='All'?`<div class="banner">Gather for Sport: Hiking</div><div class="row-title"><h2>Upcoming Events</h2><button>View All</button></div>`:''}${events.map(eventCard).join('')}</section>`}
-function detail(){return `<section class="screen">${pageHeader('Event Details')}<div class="detail-hero"></div><div class="detail"><span class="pill">Local</span><h1>GMM + ASC Celebration</h1><p class="organizer">Organized by JCI Johor Bahru Entrepreneur</p><div class="price-big">MYR 30.00 – MYR 40.00</div><div class="info-line"><span>▣</span><div>30 Apr 2026<br>7:30 PM – 10:00 PM</div></div><div class="info-line"><span>⌖</span><div>Mount Austin<br><small>Area South, Malaysia</small><br><span class="link">View on Map</span></div></div><div class="detail-tabs"><button>About</button><button class="active">Details</button><button>Trainers</button><button>Contact</button></div><div class="detail-content"><h3>Hosting LO</h3><p>JCI Johor Bahru Entrepreneur</p><h3>Open For</h3><p>Member, Alumni, Free</p><h3>Area</h3><p>Area South</p></div></div><button class="sticky-action" onclick="toast('Registration prototype: your seat is reserved')">Register Now</button></section>`}
-function directory(){let names=['Massiv Advisory Sdn Bhd','Sun Protection Sdn Bhd','Tct Motor','Lim Chin Kiang','Ng Aik Sunn'];if(state.filtered)return `<section class="screen">${pageHeader('Business Directory',false)}<div class="directory-search search">⌕<input placeholder="Search businesses or members…"></div><div class="result-head">Search Results (297)　 <button class="filter-button" onclick="state.filtered=false;render()">☷</button></div>${names.map((n,i)=>`<div class="result"><div class="avatar">${i%2?'♙':'◉'}</div><div><strong>${n}</strong><span>${i===0?'Desmond Lim':'Accounting'}</span><span>Accounting</span></div><div class="result-actions">☎　▣</div></div>`).join('')}</section>`;return `<section class="screen"><div class="directory-hero"><h1>Business Directory</h1></div><div class="directory-search search">⌕<input placeholder="Search businesses or members…"></div><div class="categories">${[['▣','Professional Services'],['▥','Business & Finance'],['♬','Media & Marketing'],['♧','Retail'],['⌂','Property'],['♨','Food & Beverage'],['▰','Technology'],['♡','Health & Medical']].map(x=>`<button class="category" onclick="state.filtered=true;render()"><b>${x[0]}</b>${x[1]}</button>`).join('')}</div><div class="directory-empty"><b>▣</b><h2>Explore Business Directory</h2><p>Find JCI Malaysia members by business, profession, industry or location. Use the search bar or select a category to get started.</p></div></section>`}
-function shop(){let products=[['2027 Rise as One T-Shirt','RM58.00','JCIM TEE'],['JCI Leader’s Jacket','RM139.00','JCI JACKET'],['JCIM Batik','RM155.00','BATIK'],['JCI Collar Pin','RM16.00','JCI PIN']];return `<section class="screen"><div class="shop-title"><h1>JCIM Shop</h1><p class="eyebrow">Wear the movement. Support the mission.</p></div><div class="product-grid">${products.map((p,i)=>`<article class="product"><div class="product-img ${i%2?'two':''}">${p[2]}</div><h3>${p[0]}</h3><b>${p[1]}</b><br><small>In Stock</small><button onclick="addCart()">Add to cart</button></article>`).join('')}</div></section>`}
-function cart(){return `<section class="screen">${pageHeader('My Cart',false)}${state.cart?`<div class="section"><h2 class="section-title">${state.cart} item${state.cart>1?'s':''} added</h2>${Array.from({length:state.cart},(_,i)=>`<div class="result"><div class="product-img" style="height:60px;width:60px;flex:0 0 60px;font-size:10px">JCIM</div><div><strong>JCI Merchandise</strong><span>RM58.00</span></div></div>`).join('')}</div>`:`<div class="cart-empty"><b>♧</b><h2>Your cart is empty</h2><p>Looks like you haven't added any items yet. Start shopping to fill it up.</p></div>`}<div class="cart-foot"><span>RM${state.cart*58}.00</span><button onclick="go('shop')">START SHOPPING</button></div></section>`}
-function profile(){return `<section class="screen actual-more"><div class="settings-hero"><div class="settings-brand">JCI <span>◈</span><small>Malaysia</small></div><h1>Settings</h1></div><div class="account-row"><div class="settings-avatar">VC</div><div><b>Vincent Chai</b><span>vincentcwx2024@gmail.com</span></div><button onclick="showID()">▦</button></div><button class="logout-row" onclick="toast('Logout is disabled in this prototype')"><i>⇥</i><span>Logout</span><b>›</b></button><div class="settings-group"><h2>General Settings</h2>${[['♙','Lock screen and security','Fingerprints, Touch ID'],['▣','My JCI Career',''],['♧','My Connection',''],['▦','My Events',''],['◴','Order History',''],['♡','My Wishlist',''],['♧','Get Notifications',''],['☼','Appearance','Light Theme'],['▤','Privacy & Term',''],['☆','Rate the App','']].map(x=>`<button class="actual-setting" onclick="${x[1]==='My Events'?"go('events')":x[1]==='Get Notifications'?"toggleNotifications()":"toast('"+x[1]+" prototype')"}"><i>${x[0]}</i><span><b>${x[1]}</b>${x[1]==='Lock screen and security'?`<small>${x[2]}</small>`:''}</span>${x[1]==='Get Notifications'?`<em class="toggle ${state.notifications?'on':''}"><b></b></em>`:x[1]==='Appearance'?`<em class="appearance-value">${x[2]} <b>›</b></em>`:`<em>›</em>`}</button>`).join('')}</div><button class="more-fab" onclick="showID()">▦</button></section>`}
-function settings(){return `<section class="screen"><div class="settings-head">Settings</div><div class="settings-list"><h2>General Settings</h2>${[['♙','Lock screen and security','Fingerprints, Touch ID'],['▣','My JCI Career',''],['♧','My Connection',''],['▦','My Events',''],['◴','Order History',''],['♡','My Wishlist',''],['♧','Get Notifications',''],['☼','Appearance','Light Theme'],['▤','Privacy & Terms',''],['☆','Rate the App','']].map(x=>`<div class="setting"><span class="icon">${x[0]}</span><span>${x[1]}${x[2]&&x[1]==='Lock screen and security'?`<small style="display:block;color:#718190;margin-top:3px">${x[2]}</small>`:''}</span><span class="end">${x[1]==='Get Notifications'?'◯':x[2]||'›'}</span></div>`).join('')}</div></section>`}
-function filter(){return `<><div class="sheet-backdrop" onclick="closeFilter()"></div><div class="sheet"><div class="handle"></div><h2>Filter Events</h2><label class="choice"><input type="checkbox"> Local events</label><label class="choice"><input type="checkbox"> Area events</label><label class="choice"><input type="checkbox"> National events</label><label class="choice"><input type="checkbox"> Skill Development</label><div class="sheet-actions"><button class="secondary" onclick="closeFilter()">Clear</button><button class="primary" onclick="closeFilter();toast('Filters applied')">Show events</button></div></div></>`}
-function render(){let content={home,events:eventsPage,detail,directory,shop,cart,profile,settings}[state.page]();app.innerHTML=content+(state.page!=='detail'&&state.page!=='settings'?nav():'')+(state.filter?filter():'')+(state.toast?`<div class="toast">${state.toast}</div>`:'')}
-function go(page){state.page=page;state.filter=false;render();window.scrollTo(0,0)}function openFilter(){state.filter=true;render()}function closeFilter(){state.filter=false;render()}function addCart(){state.cart++;toast('Added to cart')}function toggleNotifications(){state.notifications=!state.notifications;render()}function toast(message){state.toast=message;render();setTimeout(()=>{state.toast='';render()},1700)}function showID(){state.toast='Digital ID: JCIM-028-0179';render();setTimeout(()=>{state.toast='';render()},2200)}
+const industries = [['All','◎'],['Professional Services','▣'],['Business & Finance','▥'],['Media & Marketing','♬'],['Retail','♧'],['Property','⌂'],['Food & Beverage','♨'],['Technology','▰'],['Health & Medical','♡']];
+const regions = ['All','Central','Southern','Northern','East Coast','Sabah & Sarawak'];
+const members = [
+  ['Desmond Lim','Massiv Advisory Sdn Bhd','Professional Services','JCI Kuala Lumpur','Central','Audit, tax & company secretarial','Startups needing compliance help'],
+  ['Aisyah Rahman','Rahman Legal Chambers','Professional Services','JCI Shah Alam','Central','Contracts & SME legal advice','Property developers'],
+  ['Ng Aik Sunn','Sunn Capital','Business & Finance','JCI Johor Bahru','Southern','SME loans & financial planning','Retail franchise owners'],
+  ['Priya Nair','Nair Insurance Agency','Business & Finance','JCI Penang','Northern','Group & business insurance','Companies with 20+ staff'],
+  ['Jason Tan','Pixelbay Studio','Media & Marketing','JCI Petaling Jaya','Central','Branding, video & social media','F&B and retail brands'],
+  ['Farah Idris','Kitaco PR','Media & Marketing','JCI Kota Kinabalu','Sabah & Sarawak','Event PR & media relations','Event organisers'],
+  ['Lim Chin Kiang','LCK Home Living','Retail','JCI Muar','Southern','Furniture & home décor','Interior designers'],
+  ['Wong Mei Ling','Bloom Florist','Retail','JCI Ipoh','Northern','Corporate gifts & flowers','Hotels & event venues'],
+  ['Hafiz Kamal','Kamal Realty','Property','JCI Kuantan','East Coast','Commercial property agency','Investors & SMEs expanding'],
+  ['Sarah Chong','SC Interior Design','Property','JCI Kuching','Sabah & Sarawak','Office & retail fit-outs','Property owners'],
+  ['Vincent Chai','Kopi Kita Café','Food & Beverage','JCI Johor Bahru Entrepreneur','Southern','Catering for events up to 300 pax','Event organisers & offices'],
+  ['Amir Zulkifli','Dapur Amir','Food & Beverage','JCI Kota Bharu','East Coast','Halal frozen food supply','Retailers & distributors'],
+  ['Kelvin Ooi','Tct Motor','Technology','JCI Penang','Northern','Fleet GPS & IoT tracking','Logistics companies'],
+  ['Michelle Teo','CloudNest Solutions','Technology','JCI Kuala Lumpur','Central','Websites, apps & cloud setup','Traditional SMEs going digital'],
+  ['Dr. Ravi Kumar','Kumar Family Clinic','Health & Medical','JCI Seremban','Central','Corporate health screening','HR managers'],
+  ['Nurul Huda','Sun Protection Sdn Bhd','Health & Medical','JCI Melaka','Southern','Skincare & sun-care products','Pharmacies & retailers']
+].map(([name,company,industry,lo,region,offer,seek])=>({name,company,industry,lo,region,offer,seek}));
+const products = [['2027 Rise as One T-Shirt','RM58.00','JCIM TEE'],["JCI Leader's Jacket",'RM139.00','JCI JACKET'],['JCIM Batik','RM155.00','BATIK'],['JCI Collar Pin','RM16.00','JCI PIN']];
+
+// ---------- Shared pieces ----------
+const tabs = [['home','⌂','Home'],['events','▦','Events'],['directory','⌕','Directory'],['id','▣','Digital ID'],['more','☰','More']];
+const navOwner = { detail:'events', shop:'more', cart:'more' };
+const nav = () => `<nav class="nav">${tabs.map(([p,i,l])=>`<button class="${(navOwner[state.page]||state.page)===p?'selected':''}" onclick="go('${p}')" aria-label="${l}">${i}<small>${l}</small></button>`).join('')}</nav>`;
+const header = (title, back, extra='') => `<header class="top">${back?`<button class="back" onclick="go('${back}')" aria-label="Back">‹</button>`:'<span></span>'}<h1>${title}</h1>${extra||'<span></span>'}</header>`;
+const initials = n => n.replace(/^Dr\.\s*/,'').split(' ').map(w=>w[0]).slice(0,2).join('');
+const isReg = e => state.registered.has(e.id);
+
+function eventCard(e){
+  return `<article class="event-card" onclick="openEvent(${e.id})"><div class="poster cover-${e.cover}">${e.short}</div><div class="event-info"><span class="pill">${e.scope}</span>${isReg(e)?'<span class="pill reg">Registered</span>':''}<h3>${e.title}</h3><div class="meta">▣ ${e.date}<br>⌖ ${e.place}</div><div class="price">${e.price}</div></div></article>`;
+}
+
+// ---------- Pages ----------
+function home(){
+  const featured = events.filter(e=>e.featured);
+  const next = events.find(isReg);
+  // Non-featured first so this list doesn't just repeat the carousel above
+  const open = events.filter(e=>!isReg(e)).sort((a,b)=>(a.featured?1:0)-(b.featured?1:0)).slice(0,3);
+  const quick = [["openMyEvents()",'▦','My Events'],["go('id')",'▣','Digital ID'],["go('directory')",'⌕','Find Partners'],["openSheet('contact')",'☎','Contact Us']];
+  return `<section class="screen">
+    <div class="home-top"><div class="brand">JCI <span class="shield">◈</span></div><button class="icon-btn" onclick="toast('No new notifications')" aria-label="Notifications">🔔</button></div>
+    <div class="greet"><span>Good morning,</span><h1>Vincent Chai 👋</h1></div>
+    <div class="row-title"><h2>Featured Events</h2></div>
+    <div class="featured">${featured.map(e=>`<article class="feature-card cover-${e.cover}" onclick="openEvent(${e.id})"><span class="pill">${e.scope}</span><h2>${e.title}</h2><p>${e.date}<br>⌖ ${e.place}</p><button class="feature-cta ${isReg(e)?'done':''}" onclick="event.stopPropagation();${isReg(e)?`openEvent(${e.id})`:`openRegister(${e.id})`}">${isReg(e)?'Registered ✓':'Register Now'}</button></article>`).join('')}</div>
+    ${next?`<button class="next-event" onclick="openEvent(${next.id})"><span>Your next event</span><b>${next.title}</b><small>${next.date} · ${next.place}</small><em>›</em></button>`:''}
+    <div class="quick-grid four">${quick.map(([fn,i,l])=>`<button class="quick" onclick="${fn}"><div class="quick-icon">${i}</div>${l}</button>`).join('')}</div>
+    <div class="row-title"><h2>Open for Registration</h2><button onclick="go('events')">View All</button></div>
+    ${open.map(eventCard).join('')}
+  </section>`;
+}
+
+function eventsPage(){
+  const list = events.filter(e=>(state.tab==='All'||e.cat===state.tab)&&(!state.myOnly||isReg(e)));
+  return `<section class="screen">${header('Events')}
+    <div class="segment"><button class="${state.myOnly?'':'on'}" onclick="state.myOnly=false;render()">All Events</button><button class="${state.myOnly?'on':''}" onclick="state.myOnly=true;render()">My Events (${state.registered.size})</button></div>
+    <div class="search-row"><label class="search">⌕<input placeholder="Search events…" oninput="liveSearch(this.value,'.event-card')"></label><button class="filter-button" onclick="openSheet('filter')" aria-label="Filter">☷</button></div>
+    <div class="tabs">${['All','Program','Skill Development','Event','Project'].map(x=>`<button class="tab ${state.tab===x?'active':''}" onclick="state.tab='${x}';render()">${x}</button>`).join('')}</div>
+    ${list.length?list.map(eventCard).join(''):`<div class="empty">${state.myOnly?'You have not registered for any events in this category yet.':'No events in this category yet.'}</div>`}
+  </section>`;
+}
+
+function detail(){
+  const e = events[state.eventId], reg = isReg(e);
+  return `<section class="screen detail-screen">${header('Event Details','events')}
+    <div class="detail-hero cover-${e.cover}">${e.short}</div>
+    <div class="detail"><span class="pill">${e.scope}</span><h1>${e.title}</h1><p class="organizer">Organized by ${e.organizer}</p>
+      <div class="price-big">${e.price}</div>
+      <div class="info-line"><span>▣</span><div>${e.date}</div></div>
+      <div class="info-line"><span>⌖</span><div>${e.place}<br><span class="link" onclick="toast('Map prototype')">View on Map</span></div></div>
+      <div class="detail-content"><h3>About</h3><p>${e.about}</p><h3>Open For</h3><p>${e.open}</p><h3>Category</h3><p>${e.cat}</p></div>
+    </div>
+    <button class="sticky-action ${reg?'done':''}" onclick="${reg?"toast('You are registered for this event')":`openRegister(${e.id})`}">${reg?'Registered ✓':'Register Now'}</button>
+  </section>`;
+}
+
+function memberCard(m){
+  return `<article class="member"><div class="avatar">${initials(m.name)}</div><div class="member-body"><strong>${m.name}</strong><span>${m.company}</span><div class="tags"><em>${m.industry}</em><em>${m.lo}</em></div><p><b>Offers:</b> ${m.offer}</p><p><b>Looking for:</b> ${m.seek}</p><div class="member-actions"><button class="wa" onclick="toast('Opening WhatsApp (prototype)')">WhatsApp</button><button onclick="toast('Calling (prototype)')">Call</button><button onclick="toast('Opening email (prototype)')">Email</button></div></div></article>`;
+}
+
+function directory(){
+  const ind = industries[state.industry][0], reg = regions[state.region];
+  const list = members.filter(m=>(ind==='All'||m.industry===ind)&&(reg==='All'||m.region===reg));
+  return `<section class="screen">${header('Business Directory')}
+    <div class="directory-search search">⌕<input placeholder="Search name, company or service…" oninput="liveSearch(this.value,'.member')"></div>
+    <div class="chips">${industries.map(([n,i],k)=>`<button class="chip ${state.industry===k?'on':''}" onclick="state.industry=${k};render(true)">${i} ${n==='All'?'All industries':n}</button>`).join('')}</div>
+    <div class="chips small">${regions.map((r,k)=>`<button class="chip ${state.region===k?'on':''}" onclick="state.region=${k};render(true)">${r==='All'?'All regions':r}</button>`).join('')}</div>
+    <div class="result-head">${list.length} member${list.length===1?'':'s'} found</div>
+    ${list.length?list.map(memberCard).join(''):'<div class="empty">No members match. Try another industry or region.</div>'}
+  </section>`;
+}
+
+function idPage(){
+  let cells=''; for(let i=0;i<121;i++){ const on=((i*37+i*i*7)%5)<2 || [0,1,2,10,11,12,22,110,111,112,120].includes(i); cells+=`<i class="${on?'on':''}"></i>`; }
+  return `<section class="screen">${header('Digital ID')}
+    <div class="id-card"><div class="id-top"><div class="brand">JCI <span class="shield">◈</span></div><small>Malaysia</small></div>
+      <div class="id-person"><div class="settings-avatar">VC</div><div><b>Vincent Chai</b><span>JCI Johor Bahru Entrepreneur</span></div></div>
+      <div class="id-grid"><div><small>Member No.</small><b>JCIM-028-0179</b></div><div><small>Status</small><b class="active-status">Active</b></div><div><small>Member since</small><b>2024</b></div><div><small>Valid until</small><b>31 Dec 2027</b></div></div>
+    </div>
+    <div class="qr-box"><div class="qr">${cells}</div><p>Show this code at event check-in</p></div>
+  </section>`;
+}
+
+function more(){
+  const row = (fn,i,t,s='',end='<em>›</em>') => `<button class="more-row" onclick="${fn}"><i>${i}</i><span><b>${t}</b>${s?`<small>${s}</small>`:''}</span>${end}</button>`;
+  return `<section class="screen more-page">${header('More')}
+    <div class="member-summary"><div class="settings-avatar">VC</div><div><b>Vincent Chai</b><span>vincentcwx2024@gmail.com</span><small>JCI Johor Bahru Entrepreneur</small></div><button class="profile-arrow" onclick="go('id')" aria-label="Digital ID">▣</button></div>
+    <div class="more-section"><div class="more-heading"><h2>JCI Malaysia</h2></div>
+      <button class="president-card" onclick="toast('National President message prototype')"><div class="leader-photo president-photo">NP</div><div><span>Power of ONE</span><h3>National President's Message</h3><p>Read this year's message</p></div><b>›</b></button>
+      <button class="president-card mt" onclick="toast('Area overview prototype')"><div class="leader-photo">AC</div><div><span>Area Central</span><h3>849 members · 16 LOs</h3><p>Overview of your area</p></div><b>›</b></button>
+    </div>
+    <div class="more-section"><div class="more-heading"><h2>My JCI</h2></div><div class="explore-section">
+      ${row('openMyEvents()','▦','My Events',`${state.registered.size} registered`)}
+      ${row("toast('My JCI Career prototype')",'▣','My JCI Career','Positions & trainings')}
+      ${row("go('shop')",'♧','JCIM Shop','Merchandise & cart')}
+      ${row("toast('Order History prototype')",'◴','Order History')}
+    </div></div>
+    <div class="more-section"><div class="more-heading"><h2>Settings</h2></div><div class="explore-section">
+      ${row("toast('Security prototype')",'♙','Lock screen and security','Fingerprints, Touch ID')}
+      ${row('toggleNotifications()','♪','Get Notifications','',`<em class="toggle ${state.notifications?'on':''}"><b></b></em>`)}
+      ${row("toast('Appearance prototype')",'☼','Appearance','Light Theme')}
+      ${row("toast('Privacy & Terms prototype')",'▤','Privacy & Terms')}
+      ${row("toast('Rate the App prototype')",'☆','Rate the App')}
+      ${row("toast('Logout is disabled in this prototype')",'⇥','Logout')}
+    </div></div>
+  </section>`;
+}
+
+function shop(){
+  const cartBtn = `<button class="cart-btn" onclick="go('cart')" aria-label="Cart">🛒${state.cart?`<b>${state.cart}</b>`:''}</button>`;
+  return `<section class="screen">${header('JCIM Shop','more',cartBtn)}<p class="eyebrow shop-sub">Wear the movement. Support the mission.</p>
+    <div class="product-grid">${products.map((p,i)=>`<article class="product"><div class="product-img ${i%2?'two':''}">${p[2]}</div><h3>${p[0]}</h3><b>${p[1]}</b><br><small>In Stock</small><button onclick="addCart()">Add to cart</button></article>`).join('')}</div>
+  </section>`;
+}
+
+function cart(){
+  return `<section class="screen">${header('My Cart','shop')}${state.cart?`<div class="section"><h2 class="section-title">${state.cart} item${state.cart>1?'s':''} added</h2>${Array.from({length:state.cart},()=>`<div class="result"><div class="product-img" style="height:60px;width:60px;flex:0 0 60px;font-size:10px">JCIM</div><div><strong>JCI Merchandise</strong><span>RM58.00</span></div></div>`).join('')}</div>`:`<div class="cart-empty"><b>♧</b><h2>Your cart is empty</h2><p>Looks like you haven't added any items yet.</p></div>`}
+    <div class="cart-foot"><span>RM${state.cart*58}.00</span>${state.cart?`<button onclick="toast('Checkout prototype')">CHECKOUT</button>`:`<button onclick="go('shop')">START SHOPPING</button>`}</div></section>`;
+}
+
+// ---------- Bottom sheets ----------
+function sheet(){
+  if(!state.sheet) return '';
+  let body = '';
+  if(state.sheet==='filter') body = `<h2>Filter Events</h2>${['Local events','Area events','National events'].map(x=>`<label class="choice"><input type="checkbox"> ${x}</label>`).join('')}<div class="sheet-actions"><button class="secondary" onclick="closeSheet()">Clear</button><button class="primary" onclick="closeSheet();toast('Filters applied')">Show events</button></div>`;
+  if(state.sheet==='contact') body = `<h2>Contact Us</h2><p class="sheet-note">Your LO: <b>JCI Johor Bahru Entrepreneur</b></p>
+    <button class="contact-row" onclick="toast('Opening WhatsApp (prototype)')"><i>✆</i><span><b>WhatsApp LO Secretary</b><small>Fastest reply</small></span><em>›</em></button>
+    <button class="contact-row" onclick="toast('Calling (prototype)')"><i>☎</i><span><b>Call National Secretariat</b><small>Mon – Fri, 9am – 6pm</small></span><em>›</em></button>
+    <button class="contact-row" onclick="toast('Opening email (prototype)')"><i>✉</i><span><b>Email us</b><small>General enquiries</small></span><em>›</em></button>`;
+  if(state.sheet==='register'){ const e = events[state.eventId];
+    body = `<h2>Register</h2><p class="sheet-note"><b>${e.title}</b><br>${e.date}</p>${e.tickets.map(([n,p],k)=>`<label class="choice ticket"><input type="radio" name="ticket" ${state.ticket===k?'checked':''} onchange="state.ticket=${k}"> <span>${n}</span><b>${p}</b></label>`).join('')}<div class="sheet-actions"><button class="secondary" onclick="closeSheet()">Cancel</button><button class="primary" onclick="confirmRegister()">Confirm</button></div>`; }
+  return `<div class="sheet-backdrop" onclick="closeSheet()"></div><div class="sheet"><div class="handle"></div>${body}</div>`;
+}
+
+// ---------- Actions ----------
+const pages = { home, events:eventsPage, detail, directory, id:idPage, more, shop, cart };
+function render(keepChips){
+  const sx = keepChips ? [...document.querySelectorAll('.chips')].map(c=>c.scrollLeft) : [];
+  app.innerHTML = pages[state.page]() + (state.page!=='detail'?nav():'') + sheet() + (state.toast?`<div class="toast">${state.toast}</div>`:'');
+  document.querySelectorAll('.chips').forEach((c,i)=>c.scrollLeft=sx[i]||0);
+}
+function go(page){ if(page==='events'&&state.page!=='detail') state.myOnly=false; state.page=page; state.sheet=null; render(); window.scrollTo(0,0); }
+function openMyEvents(){ state.myOnly=true; state.tab='All'; state.page='events'; state.sheet=null; render(); window.scrollTo(0,0); }
+function openEvent(id){ state.eventId=id; go('detail'); }
+function openRegister(id){ state.eventId=id; state.ticket=0; state.sheet='register'; render(); }
+function confirmRegister(){ state.registered.add(state.eventId); state.sheet=null; toast(`Registered: ${events[state.eventId].title}`); }
+function openSheet(name){ state.sheet=name; render(); }
+function closeSheet(){ state.sheet=null; render(); }
+function addCart(){ state.cart++; toast('Added to cart'); }
+function toggleNotifications(){ state.notifications=!state.notifications; render(); }
+function liveSearch(q, sel){ q=q.trim().toLowerCase(); document.querySelectorAll(sel).forEach(el=>el.hidden=!!q && !el.textContent.toLowerCase().includes(q)); }
+let toastTimer;
+function toast(message){ state.toast=message; render(true); clearTimeout(toastTimer); toastTimer=setTimeout(()=>{ state.toast=''; render(true); },1800); }
 render();

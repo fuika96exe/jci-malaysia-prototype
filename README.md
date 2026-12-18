@@ -10,12 +10,15 @@ Open `index.html` directly in a browser, or serve this folder with any static-fi
 npx serve .
 ```
 
+## Navigation (v2)
+
+Bottom bar: **Home · Events · Directory · Digital ID · More**. Shop and Cart were removed from the bottom bar; the shop now lives under More → JCIM Shop, and the cart is reached from inside the shop.
+
 ## Included flows
 
-- Home quick access and digital ID feedback
-- Events list, category tabs, filter sheet, details, registration feedback
-- Business directory and category-driven results
-- Shop, add-to-cart and cart state
-- Member career profile and settings
-
+- Home: featured events carousel with Register buttons, "Your next event", 4 quick actions (My Events, Digital ID, Find Partners, Contact Us), events open for registration
+- Events: All / My Events switch, category tabs, search, filter sheet, event details, ticket selection and registration
+- Business Directory: industry and region chips, member cards showing what each member offers and is looking for, one-tap WhatsApp / Call / Email
+- Digital ID: membership card with check-in code
+- More: profile, National President's message and Area overview (moved from Home), My JCI, JCIM Shop, settings
 This is a visual/interaction prototype only: no production API, authentication, payment, personal-data storage, or real registration is connected.
