@@ -1,7 +1,7 @@
 const app = document.querySelector('#app');
 const state = {
   page: 'home', tab: 'All', myOnly: false, eventId: 0,
-  industry: 0, region: 0, cart: 0, notifications: false,
+  industry: null, profession: null, region: 0, cart: 0, notifications: false,
   toast: '', sheet: null, ticket: 0, registered: new Set([2])
 };
 
@@ -20,26 +20,47 @@ const events = [
   { id:5, title:'Public Speaking Workshop', short:'SPEAK<br>UP', cover:'speak', cat:'Skill Development', scope:'Local', date:'6 Mar 2027 · 9:00 AM', place:'JCI Penang Secretariat', price:'RM25', organizer:'JCI Penang', open:'Member, Alumni, Public',
     about:'Hands-on practice with feedback from certified JCI trainers.', tickets:[['Member','RM25'],['Public','RM45']] }
 ];
-const industries = [['All','◎'],['Professional Services','▣'],['Business & Finance','▥'],['Media & Marketing','♬'],['Retail','♧'],['Property','⌂'],['Food & Beverage','♨'],['Technology','▰'],['Health & Medical','♡']];
+// Directory goes broad → narrow: industry → profession → members
+const industries = [
+  ['Professional Services','▣',['Accounting & Audit','Legal','Business Consulting']],
+  ['Business & Finance','▥',['Banking & Loans','Insurance','Financial Planning']],
+  ['Media & Marketing','♬',['Branding & Design','Video & Photography','PR & Events']],
+  ['Retail','♧',['Furniture & Home','Gifts & Florist','Fashion']],
+  ['Property','⌂',['Real Estate Agency','Interior Design','Construction']],
+  ['Food & Beverage','♨',['Café & Catering','Food Manufacturing','Restaurants']],
+  ['Technology','▰',['Software & Apps','IoT & Hardware','IT Services']],
+  ['Health & Medical','♡',['Clinics','Health Products','Fitness & Wellness']]
+];
+const industryOf = p => industries.find(i=>i[2].includes(p))[0];
 const regions = ['All','Central','Southern','Northern','East Coast','Sabah & Sarawak'];
 const members = [
-  ['Desmond Lim','Massiv Advisory Sdn Bhd','Professional Services','JCI Kuala Lumpur','Central','Audit, tax & company secretarial','Startups needing compliance help'],
-  ['Aisyah Rahman','Rahman Legal Chambers','Professional Services','JCI Shah Alam','Central','Contracts & SME legal advice','Property developers'],
-  ['Ng Aik Sunn','Sunn Capital','Business & Finance','JCI Johor Bahru','Southern','SME loans & financial planning','Retail franchise owners'],
-  ['Priya Nair','Nair Insurance Agency','Business & Finance','JCI Penang','Northern','Group & business insurance','Companies with 20+ staff'],
-  ['Jason Tan','Pixelbay Studio','Media & Marketing','JCI Petaling Jaya','Central','Branding, video & social media','F&B and retail brands'],
-  ['Farah Idris','Kitaco PR','Media & Marketing','JCI Kota Kinabalu','Sabah & Sarawak','Event PR & media relations','Event organisers'],
-  ['Lim Chin Kiang','LCK Home Living','Retail','JCI Muar','Southern','Furniture & home décor','Interior designers'],
-  ['Wong Mei Ling','Bloom Florist','Retail','JCI Ipoh','Northern','Corporate gifts & flowers','Hotels & event venues'],
-  ['Hafiz Kamal','Kamal Realty','Property','JCI Kuantan','East Coast','Commercial property agency','Investors & SMEs expanding'],
-  ['Sarah Chong','SC Interior Design','Property','JCI Kuching','Sabah & Sarawak','Office & retail fit-outs','Property owners'],
-  ['Vincent Chai','Kopi Kita Café','Food & Beverage','JCI Kuching','Sabah & Sarawak','Catering for events up to 300 pax','Event organisers & offices'],
-  ['Amir Zulkifli','Dapur Amir','Food & Beverage','JCI Kota Bharu','East Coast','Halal frozen food supply','Retailers & distributors'],
-  ['Kelvin Ooi','Tct Motor','Technology','JCI Penang','Northern','Fleet GPS & IoT tracking','Logistics companies'],
-  ['Michelle Teo','CloudNest Solutions','Technology','JCI Kuala Lumpur','Central','Websites, apps & cloud setup','Traditional SMEs going digital'],
-  ['Dr. Ravi Kumar','Kumar Family Clinic','Health & Medical','JCI Seremban','Central','Corporate health screening','HR managers'],
-  ['Nurul Huda','Sun Protection Sdn Bhd','Health & Medical','JCI Melaka','Southern','Skincare & sun-care products','Pharmacies & retailers']
-].map(([name,company,industry,lo,region,offer,seek])=>({name,company,industry,lo,region,offer,seek}));
+  ['Desmond Lim','Massiv Advisory Sdn Bhd','Accounting & Audit','JCI Kuala Lumpur','Central','Audit, tax & company secretarial','Startups needing compliance help'],
+  ['Grace Ling','GL Tax Consultancy','Accounting & Audit','JCI Kuching','Sabah & Sarawak','Bookkeeping & tax filing for SMEs','New business owners'],
+  ['Aisyah Rahman','Rahman Legal Chambers','Legal','JCI Shah Alam','Central','Contracts & SME legal advice','Property developers'],
+  ['Daniel Wong','Wong & Partners','Legal','JCI Kuching','Sabah & Sarawak','Conveyancing & company law','Real estate agents'],
+  ['Hannah Yap','Northstar Consulting','Business Consulting','JCI Penang','Northern','Business plans & grant applications','Founders seeking funding'],
+  ['Ng Aik Sunn','Sunn Capital','Banking & Loans','JCI Johor Bahru','Southern','SME loans & financing','Retail franchise owners'],
+  ['Priya Nair','Nair Insurance Agency','Insurance','JCI Penang','Northern','Group & business insurance','Companies with 20+ staff'],
+  ['Eric Lau','Lau Wealth Planning','Financial Planning','JCI Kuching','Sabah & Sarawak','Retirement & investment planning','Young professionals'],
+  ['Jason Tan','Pixelbay Studio','Branding & Design','JCI Petaling Jaya','Central','Logos, branding & packaging','F&B and retail brands'],
+  ['Ivan Chin','Frame & Co','Video & Photography','JCI Kota Kinabalu','Sabah & Sarawak','Corporate video & event photography','Event organisers'],
+  ['Farah Idris','Kitaco PR','PR & Events','JCI Kota Kinabalu','Sabah & Sarawak','Event PR & media relations','Brands launching products'],
+  ['Lim Chin Kiang','LCK Home Living','Furniture & Home','JCI Muar','Southern','Furniture & home décor','Interior designers'],
+  ['Wong Mei Ling','Bloom Florist','Gifts & Florist','JCI Ipoh','Northern','Corporate gifts & flowers','Hotels & event venues'],
+  ['Alicia Tiong','Tiong Batik House','Fashion','JCI Kuching','Sabah & Sarawak','Batik & corporate uniforms','Companies & associations'],
+  ['Hafiz Kamal','Kamal Realty','Real Estate Agency','JCI Kuantan','East Coast','Commercial property agency','Investors & SMEs expanding'],
+  ['Sarah Chong','SC Interior Design','Interior Design','JCI Kuching','Sabah & Sarawak','Office & retail fit-outs','Property owners'],
+  ['Kenneth Ho','Ho Builders','Construction','JCI Seremban','Central','Renovation & small builds','Architects & developers'],
+  ['Vincent Chai','Kopi Kita Café','Café & Catering','JCI Kuching','Sabah & Sarawak','Catering for events up to 300 pax','Event organisers & offices'],
+  ['Amir Zulkifli','Dapur Amir','Food Manufacturing','JCI Kota Bharu','East Coast','Halal frozen food supply','Retailers & distributors'],
+  ['Melissa Goh','Laksa Lane','Restaurants','JCI Kuching','Sabah & Sarawak','Private dining & group bookings','Corporate event planners'],
+  ['Michelle Teo','CloudNest Solutions','Software & Apps','JCI Kuala Lumpur','Central','Websites, apps & cloud setup','Traditional SMEs going digital'],
+  ['Kelvin Ooi','Tct Motor','IoT & Hardware','JCI Penang','Northern','Fleet GPS & IoT tracking','Logistics companies'],
+  ['Ryan Sim','SimTech IT','IT Services','JCI Melaka','Southern','Office IT support & networking','Growing offices'],
+  ['Dr. Ravi Kumar','Kumar Family Clinic','Clinics','JCI Seremban','Central','Corporate health screening','HR managers'],
+  ['Nurul Huda','Sun Protection Sdn Bhd','Health Products','JCI Melaka','Southern','Skincare & sun-care products','Pharmacies & retailers'],
+  ['Joanne Kho','FitLab Studio','Fitness & Wellness','JCI Kuching','Sabah & Sarawak','Corporate wellness programmes','HR & team leaders']
+].map(([name,company,profession,lo,region,offer,seek])=>({name,company,profession,industry:industryOf(profession),lo,region,offer,seek}));
 const products = [['2027 Rise as One T-Shirt','RM58.00','JCIM TEE'],["JCI Leader's Jacket",'RM139.00','JCI JACKET'],['JCIM Batik','RM155.00','BATIK'],['JCI Collar Pin','RM16.00','JCI PIN']];
 
 // ---------- Shared pieces ----------
@@ -60,14 +81,11 @@ function home(){
   const next = events.find(isReg);
   // Non-featured first so this list doesn't just repeat the carousel above
   const open = events.filter(e=>!isReg(e)).sort((a,b)=>(a.featured?1:0)-(b.featured?1:0)).slice(0,3);
-  const quick = [["openMyEvents()",'▦','My Events'],["go('directory')",'⌕','Find Partners']];
   return `<section class="screen">
     <div class="home-top"><div class="brand">JCI <span class="shield">◈</span></div><button class="icon-btn" onclick="toast('No new notifications')" aria-label="Notifications">🔔</button></div>
-    <div class="greet"><span>Good morning,</span><h1>Vincent Chai 👋</h1></div>
     <div class="row-title"><h2>Featured Events</h2></div>
     <div class="featured">${featured.map(e=>`<article class="feature-card cover-${e.cover}" onclick="openEvent(${e.id})"><span class="pill">${e.scope}</span><h2>${e.title}</h2><p>${e.date}<br>⌖ ${e.place}</p><button class="feature-cta ${isReg(e)?'done':''}" onclick="event.stopPropagation();${isReg(e)?`openEvent(${e.id})`:`openRegister(${e.id})`}">${isReg(e)?'Registered ✓':'Register Now'}</button></article>`).join('')}</div>
     ${next?`<button class="next-event" onclick="openEvent(${next.id})"><span>Your next event</span><b>${next.title}</b><small>${next.date} · ${next.place}</small><em>›</em></button>`:''}
-    <div class="quick-grid two">${quick.map(([fn,i,l])=>`<button class="quick" onclick="${fn}"><div class="quick-icon">${i}</div>${l}</button>`).join('')}</div>
     <div class="row-title"><h2>Open for Registration</h2><button onclick="go('events')">View All</button></div>
     ${open.map(eventCard).join('')}
   </section>`;
@@ -98,20 +116,41 @@ function detail(){
 }
 
 function memberCard(m){
-  return `<article class="member"><div class="avatar">${initials(m.name)}</div><div class="member-body"><strong>${m.name}</strong><span>${m.company}</span><div class="tags"><em>${m.industry}</em><em>${m.lo}</em></div><p><b>Offers:</b> ${m.offer}</p><p><b>Looking for:</b> ${m.seek}</p><div class="member-actions"><button class="wa" onclick="toast('Opening WhatsApp (prototype)')">WhatsApp</button><button onclick="toast('Calling (prototype)')">Call</button><button onclick="toast('Opening email (prototype)')">Email</button></div></div></article>`;
+  return `<article class="member"><div class="avatar">${initials(m.name)}</div><div class="member-body"><strong>${m.name}</strong><span>${m.company}</span><div class="tags"><em>${m.profession}</em><em>${m.lo}</em></div><p><b>Offers:</b> ${m.offer}</p><p><b>Looking for:</b> ${m.seek}</p><div class="member-actions"><button class="wa" onclick="toast('Opening WhatsApp (prototype)')">WhatsApp</button><button onclick="toast('Calling (prototype)')">Call</button><button onclick="toast('Opening email (prototype)')">Email</button></div></div></article>`;
+}
+
+// Directory: industry grid → professions in that industry → members. Region filter applies at every level.
+const inRegion = m => state.region===0 || m.region===regions[state.region];
+const countWhere = f => members.filter(m=>inRegion(m)&&f(m)).length;
+const plural = n => `${n} member${n===1?'':'s'}`;
+
+function dirResults(){
+  const q = (state.q||'').trim().toLowerCase();
+  if(q){ // typing searches all members, whatever level you are on
+    const hits = members.filter(m=>inRegion(m)&&[m.name,m.company,m.profession,m.industry,m.offer,m.lo].join(' ').toLowerCase().includes(q));
+    return `<div class="result-head">${plural(hits.length)} found for "${state.q.replace(/[<>&"]/g,'')}"</div>${hits.map(memberCard).join('')||'<div class="empty">No members match your search.</div>'}`;
+  }
+  if(state.industry===null){
+    return `<div class="result-head">Choose an industry</div><div class="industry-grid">${industries.map(([n,i],k)=>`<button class="industry-tile" onclick="pickIndustry(${k})"><b>${i}</b><span>${n}</span><small>${plural(countWhere(m=>m.industry===n))}</small></button>`).join('')}</div>`;
+  }
+  const [ind,icon,profs] = industries[state.industry];
+  const crumbs = `<div class="crumbs"><button onclick="pickIndustry(null)">All industries</button><i>›</i>${state.profession?`<button onclick="pickProfession(null)">${ind}</button><i>›</i><b>${state.profession}</b>`:`<b>${ind}</b>`}</div>`;
+  if(!state.profession){
+    return `${crumbs}<div class="result-head">Choose a profession</div><div class="profession-list">${profs.map(p=>{const n=countWhere(m=>m.profession===p);return `<button class="profession-row" onclick="pickProfession('${p}')"><i>${icon}</i><span><b>${p}</b><small>${plural(n)}</small></span><em>›</em></button>`}).join('')}</div>`;
+  }
+  const list = members.filter(m=>inRegion(m)&&m.profession===state.profession);
+  return `${crumbs}<div class="result-head">${plural(list.length)}</div>${list.map(memberCard).join('')||'<div class="empty">No members in this region yet. Try "All regions".</div>'}`;
 }
 
 function directory(){
-  const ind = industries[state.industry][0], reg = regions[state.region];
-  const list = members.filter(m=>(ind==='All'||m.industry===ind)&&(reg==='All'||m.region===reg));
-  return `<section class="screen">${header('Business Directory')}
-    <div class="directory-search search">⌕<input placeholder="Search name, company or service…" oninput="liveSearch(this.value,'.member')"></div>
-    <div class="chips">${industries.map(([n,i],k)=>`<button class="chip ${state.industry===k?'on':''}" onclick="state.industry=${k};render(true)">${i} ${n==='All'?'All industries':n}</button>`).join('')}</div>
+  return `<section class="screen"><div class="page-top"></div>
+    <div class="directory-search search">⌕<input placeholder="Search name, company or service…" value="${(state.q||'').replace(/"/g,'&quot;')}" oninput="state.q=this.value;document.querySelector('#dir-results').innerHTML=dirResults()"></div>
     <div class="chips small">${regions.map((r,k)=>`<button class="chip ${state.region===k?'on':''}" onclick="state.region=${k};render(true)">${r==='All'?'All regions':r}</button>`).join('')}</div>
-    <div class="result-head">${list.length} member${list.length===1?'':'s'} found</div>
-    ${list.length?list.map(memberCard).join(''):'<div class="empty">No members match. Try another industry or region.</div>'}
+    <div id="dir-results">${dirResults()}</div>
   </section>`;
 }
+function pickIndustry(k){ state.industry=k; state.profession=null; render(true); document.querySelector('.screen').scrollTop=0; }
+function pickProfession(p){ state.profession=p; render(true); document.querySelector('.screen').scrollTop=0; }
 
 // Digital ID: shown as a pop-up from the floating button on the More page
 function idSheet(){
