@@ -134,7 +134,7 @@ function dirResults(){
     // Accordion: each industry is a row; tapping it opens its professions underneath
     return `<div class="result-head">Choose an industry</div><div class="accordion">${industries.map(([n,i,profs],k)=>{
       const open = state.industry===k;
-      return `<div class="acc ${open?'open':''}"><button class="acc-head" onclick="toggleIndustry(${k})" aria-expanded="${open}"><i>${i}</i><span><b>${n}</b><small>${plural(countWhere(m=>m.industry===n))}</small></span><em>⌄</em></button>${open?`<div class="acc-body">${profs.map(p=>`<button class="acc-item" onclick="pickProfession('${p}')"><span>${p}</span><small>${countWhere(m=>m.profession===p)}</small><em>›</em></button>`).join('')}</div>`:''}</div>`;
+      return `<div class="acc ${open?'open':''}"><button class="acc-head" onclick="toggleIndustry(${k})" aria-expanded="${open}"><i>${i}</i><span><b>${n}</b><small>${plural(countWhere(m=>m.industry===n))}</small></span><em>⌄</em></button>${open?`<div class="acc-body">${[...profs].sort((a,b)=>a.localeCompare(b)).map(p=>`<button class="acc-item" onclick="pickProfession('${p}')"><span>${p}</span><small>${countWhere(m=>m.profession===p)}</small><em>›</em></button>`).join('')}</div>`:''}</div>`;
     }).join('')}</div>`;
   }
   const ind = industries[state.industry][0];
