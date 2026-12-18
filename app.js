@@ -94,8 +94,8 @@ function home(){
 function eventsPage(){
   const list = events.filter(e=>(state.tab==='All'||e.cat===state.tab)&&(!state.myOnly||isReg(e)));
   return `<section class="screen"><div class="page-top"></div>
-    <div class="segment"><button class="${state.myOnly?'':'on'}" onclick="state.myOnly=false;render(true)">All Events</button><button class="${state.myOnly?'on':''}" onclick="state.myOnly=true;render(true)">My Events (${state.registered.size})</button></div>
     <div class="search-row"><label class="search">⌕<input placeholder="Search events…" oninput="liveSearch(this.value,'.event-card')"></label><button class="filter-button" onclick="openSheet('filter')" aria-label="Filter">☷</button></div>
+    <div class="segment"><button class="${state.myOnly?'':'on'}" onclick="state.myOnly=false;render(true)">All Events</button><button class="${state.myOnly?'on':''}" onclick="state.myOnly=true;render(true)">My Events (${state.registered.size})</button></div>
     <div class="tabs">${['All','Program','Skill Development','Event','Project'].map(x=>`<button class="tab ${state.tab===x?'active':''}" onclick="state.tab='${x}';render(true)">${x}</button>`).join('')}</div>
     ${list.length?list.map(eventCard).join(''):`<div class="empty">${state.myOnly?'You have not registered for any events in this category yet.':'No events in this category yet.'}</div>`}
   </section>`;
@@ -130,14 +130,15 @@ function dirResults(){
     const hits = members.filter(m=>inRegion(m)&&[m.name,m.company,m.profession,m.industry,m.offer,m.lo].join(' ').toLowerCase().includes(q));
     return `<div class="result-head">${plural(hits.length)} found for "${state.q.replace(/[<>&"]/g,'')}"</div>${hits.map(memberCard).join('')||'<div class="empty">No members match your search.</div>'}`;
   }
-  if(state.industry===null){
-    return `<div class="result-head">Choose an industry</div><div class="industry-grid">${industries.map(([n,i],k)=>`<button class="industry-tile" onclick="pickIndustry(${k})"><b>${i}</b><span>${n}</span><small>${plural(countWhere(m=>m.industry===n))}</small></button>`).join('')}</div>`;
-  }
-  const [ind,icon,profs] = industries[state.industry];
-  const crumbs = `<div class="crumbs"><button onclick="pickIndustry(null)">All industries</button><i>›</i>${state.profession?`<button onclick="pickProfession(null)">${ind}</button><i>›</i><b>${state.profession}</b>`:`<b>${ind}</b>`}</div>`;
   if(!state.profession){
-    return `${crumbs}<div class="result-head">Choose a profession</div><div class="profession-list">${profs.map(p=>{const n=countWhere(m=>m.profession===p);return `<button class="profession-row" onclick="pickProfession('${p}')"><i>${icon}</i><span><b>${p}</b><small>${plural(n)}</small></span><em>›</em></button>`}).join('')}</div>`;
+    // Accordion: each industry is a row; tapping it opens its professions underneath
+    return `<div class="result-head">Choose an industry</div><div class="accordion">${industries.map(([n,i,profs],k)=>{
+      const open = state.industry===k;
+      return `<div class="acc ${open?'open':''}"><button class="acc-head" onclick="toggleIndustry(${k})" aria-expanded="${open}"><i>${i}</i><span><b>${n}</b><small>${plural(countWhere(m=>m.industry===n))}</small></span><em>⌄</em></button>${open?`<div class="acc-body">${profs.map(p=>`<button class="acc-item" onclick="pickProfession('${p}')"><span>${p}</span><small>${countWhere(m=>m.profession===p)}</small><em>›</em></button>`).join('')}</div>`:''}</div>`;
+    }).join('')}</div>`;
   }
+  const ind = industries[state.industry][0];
+  const crumbs = `<div class="crumbs"><button onclick="state.industry=null;pickProfession(null)">All industries</button><i>›</i><button onclick="pickProfession(null)">${ind}</button><i>›</i><b>${state.profession}</b></div>`;
   const list = members.filter(m=>inRegion(m)&&m.profession===state.profession);
   return `${crumbs}<div class="result-head">${plural(list.length)}</div>${list.map(memberCard).join('')||'<div class="empty">No members in this region yet. Try "All regions".</div>'}`;
 }
@@ -149,8 +150,8 @@ function directory(){
     <div id="dir-results">${dirResults()}</div>
   </section>`;
 }
-function pickIndustry(k){ state.industry=k; state.profession=null; render(true); document.querySelector('.screen').scrollTop=0; }
-function pickProfession(p){ state.profession=p; render(true); document.querySelector('.screen').scrollTop=0; }
+function toggleIndustry(k){ state.industry = state.industry===k ? null : k; render(true); }
+function pickProfession(p){ state.profession=p; render(true); if(p) document.querySelector('.screen').scrollTop=0; }
 
 // Digital ID: shown as a pop-up from the floating button on the More page
 function idSheet(){
