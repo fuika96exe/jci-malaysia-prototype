@@ -29,8 +29,16 @@ const industries = [
   ['Property','⌂',['Real Estate Agency','Interior Design','Construction']],
   ['Food & Beverage','♨',['Café & Catering','Food Manufacturing','Restaurants']],
   ['Technology','▰',['Software & Apps','IoT & Hardware','IT Services']],
-  ['Health & Medical','♡',['Clinics','Health Products','Fitness & Wellness']]
+  ['Health & Medical','♡',['Clinics','Health Products','Fitness & Wellness']],
+  ['Education','✎',['Tuition & Enrichment','Training & Coaching','Schools & Childcare']],
+  ['Logistics & Transportation','⇄',['Courier & Delivery','Freight & Shipping','Transport & Rental']],
+  ['Manufacturing','⚙',['Industrial Manufacturing','Packaging & Printing','Electronics & Components']],
+  ['Agriculture & Environment','❦',['Agriculture & Farming','Recycling & Waste','Renewable Energy']],
+  ['Government & Public Sector','⚑',['Government Agencies','NGOs & Associations','Public Services']],
+  ['Others','◫',['Other Services']]
 ];
+// Industries A–Z, with "Others" always last (same rule as professions)
+industries.sort((a,b)=>a[0]==='Others'?1:b[0]==='Others'?-1:a[0].localeCompare(b[0]));
 const industryOf = p => industries.find(i=>i[2].includes(p))[0];
 const regions = ['All','Central','Southern','Northern','East Coast','Sabah & Sarawak'];
 const members = [
@@ -59,7 +67,23 @@ const members = [
   ['Ryan Sim','SimTech IT','IT Services','JCI Melaka','Southern','Office IT support & networking','Growing offices'],
   ['Dr. Ravi Kumar','Kumar Family Clinic','Clinics','JCI Seremban','Central','Corporate health screening','HR managers'],
   ['Nurul Huda','Sun Protection Sdn Bhd','Health Products','JCI Melaka','Southern','Skincare & sun-care products','Pharmacies & retailers'],
-  ['Joanne Kho','FitLab Studio','Fitness & Wellness','JCI Kuching','Sabah & Sarawak','Corporate wellness programmes','HR & team leaders']
+  ['Joanne Kho','FitLab Studio','Fitness & Wellness','JCI Kuching','Sabah & Sarawak','Corporate wellness programmes','HR & team leaders'],
+  ['Felicia Ngu','BrightMinds Learning','Tuition & Enrichment','JCI Kuching','Sabah & Sarawak','STEM & language enrichment classes','Schools & parent groups'],
+  ['Azman Hamid','LeadUp Training','Training & Coaching','JCI Kuala Lumpur','Central','Leadership & sales training (HRDF)','HR & training managers'],
+  ['Cheryl Lee','Little Sprouts Kindergarten','Schools & Childcare','JCI Ipoh','Northern','Preschool & after-school care','Working parents & employers'],
+  ['Marcus Teh','Swift Runner Express','Courier & Delivery','JCI Johor Bahru','Southern','Same-day delivery within the city','Online sellers'],
+  ['Siti Aminah','Borneo Freight Services','Freight & Shipping','JCI Kuching','Sabah & Sarawak','Sea & air freight, customs clearance','Importers & exporters'],
+  ['Kevin Lau','GoVan Rental','Transport & Rental','JCI Penang','Northern','Van & bus rental for events','Event organisers'],
+  ['Tan Wei Ming','TWM Precision','Industrial Manufacturing','JCI Melaka','Southern','CNC machining & metal parts','Factories & engineers'],
+  ['Rachel Ong','PrintPak Solutions','Packaging & Printing','JCI Petaling Jaya','Central','Custom boxes, labels & printing','F&B and retail brands'],
+  ['Lee Kah Hin','Circuitline Electronics','Electronics & Components','JCI Penang','Northern','PCB assembly & components','Hardware startups'],
+  ['Hamzah Yusof','Hijau Farms','Agriculture & Farming','JCI Kuantan','East Coast','Fresh vegetables & fruit supply','Restaurants & grocers'],
+  ['Nicole Chan','ReCycle Hub','Recycling & Waste','JCI Kota Kinabalu','Sabah & Sarawak','Office recycling & e-waste collection','Offices & malls'],
+  ['Jonathan Liew','SunPower Solar','Renewable Energy','JCI Kuching','Sabah & Sarawak','Rooftop solar installation','Factories & homeowners'],
+  ['Aida Rosli','State Investment Centre (example)','Government Agencies','JCI Shah Alam','Central','Guidance on grants & licences','SMEs looking to expand'],
+  ['Benjamin Yeo','Youth Care Association','NGOs & Associations','JCI Seremban','Central','Volunteers & community projects','Corporate CSR partners'],
+  ['Norazlina Ahmad','Community Service Centre (example)','Public Services','JCI Kota Bharu','East Coast','Community programmes & outreach','Event and venue partners'],
+  ['Victor Lim','VL Trading','Other Services','JCI Kuching','Sabah & Sarawak','General trading & sourcing','Suppliers & distributors']
 ].map(([name,company,profession,lo,region,offer,seek])=>({name,company,profession,industry:industryOf(profession),lo,region,offer,seek}));
 const products = [['2027 Rise as One T-Shirt','RM58.00','JCIM TEE'],["JCI Leader's Jacket",'RM139.00','JCI JACKET'],['JCIM Batik','RM155.00','BATIK'],['JCI Collar Pin','RM16.00','JCI PIN']];
 
