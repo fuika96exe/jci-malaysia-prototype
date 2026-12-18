@@ -2,7 +2,7 @@ const app = document.querySelector('#app');
 const state = {
   page: 'home', tab: 'All', myOnly: false, eventId: 0,
   industry: null, profession: null, region: 0, cart: 0, notifications: false,
-  toast: '', sheet: null, ticket: 0, registered: new Set([2])
+  toast: '', sheet: null, ticket: 0, registered: new Set([2]), myTicket: {2:0}
 };
 
 // ---------- Sample data (illustrative only) ----------
@@ -20,6 +20,10 @@ const events = [
   { id:5, title:'Public Speaking Workshop', short:'SPEAK<br>UP', cover:'speak', cat:'Skill Development', scope:'Local', date:'6 Mar 2027 · 9:00 AM', place:'JCI Penang Secretariat', price:'RM25', organizer:'JCI Penang', open:'Member, Alumni, Public',
     about:'Hands-on practice with feedback from certified JCI trainers.', tickets:[['Member','RM25'],['Public','RM45']] }
 ];
+// Person in charge (PIC) for each event, shown on the event's Contact Organizer card
+[['Amanda Wee','Project Director'],['Jessica Lo','Event Chair'],['Brandon Tay','Event Chair'],['Faizal Rahim','Program Director'],['Cheng Li Ting','Event Chair'],['Hidayah Omar','Program Director']]
+  .forEach((pic,i)=>events[i].pic=pic);
+
 // Directory goes broad → narrow: industry → profession → members
 const industries = [
   ['Professional Services','▣',['Accounting & Audit','Legal','Business Consulting']],
@@ -127,16 +131,26 @@ function eventsPage(){
 
 function detail(){
   const e = events[state.eventId], reg = isReg(e);
+  const [picName, picRole] = e.pic;
+  const t = e.tickets[state.myTicket[e.id] ?? 0];
+  // The action bar sits outside the scrolling page, like the nav bar, so it never covers the text
+  const bar = reg
+    ? `<div class="action-bar registered"><div class="bar-info"><b>✓ You're registered</b><small>${t[0]} ticket · ${t[1]}</small></div><button class="bar-btn ghost" onclick="openSheet('id')">Check-in Code</button></div>`
+    : `<div class="action-bar"><div class="bar-info"><small>Price</small><b>${e.price}</b></div><button class="bar-btn" onclick="openRegister(${e.id})">Register Now</button></div>`;
   return `<section class="screen detail-screen">${header('Event Details','events')}
     <div class="detail-hero cover-${e.cover}">${e.short}</div>
-    <div class="detail"><span class="pill">${e.scope}</span><h1>${e.title}</h1><p class="organizer">Organized by ${e.organizer}</p><button class="organizer-contact" onclick="openSheet('organizer')">☎ Contact Organizer</button>
+    <div class="detail">
+      <div class="detail-tags"><span class="pill">${e.scope}</span><span class="pill soft">${e.cat}</span>${reg?'<span class="pill reg">Registered</span>':''}</div>
+      <h1>${e.title}</h1><p class="organizer">Organized by ${e.organizer}</p>
       <div class="price-big">${e.price}</div>
       <div class="info-line"><span>▣</span><div>${e.date}</div></div>
       <div class="info-line"><span>⌖</span><div>${e.place}<br><span class="link" onclick="toast('Map prototype')">View on Map</span></div></div>
-      <div class="detail-content"><h3>About</h3><p>${e.about}</p><h3>Open For</h3><p>${e.open}</p><h3>Category</h3><p>${e.cat}</p></div>
+      <div class="detail-content"><h3>About</h3><p>${e.about}</p><h3>Open For</h3><p>${e.open}</p>
+        <h3>Contact Organizer</h3>
+        <div class="pic-card"><div class="avatar">${initials(picName)}</div><div><b>${picName}</b><small>${picRole} · ${e.organizer}</small></div><button onclick="openSheet('organizer')">Contact</button></div>
+      </div>
     </div>
-    <button class="sticky-action ${reg?'done':''}" onclick="${reg?"toast('You are registered for this event')":`openRegister(${e.id})`}">${reg?'Registered ✓':'Register Now'}</button>
-  </section>`;
+  </section>${bar}`;
 }
 
 function memberCard(m){
@@ -233,10 +247,10 @@ function sheet(){
   if(state.sheet==='filter') body = `<h2>Filter Events</h2>${['Local events','Area events','National events'].map(x=>`<label class="choice"><input type="checkbox"> ${x}</label>`).join('')}<div class="sheet-actions"><button class="secondary" onclick="closeSheet()">Clear</button><button class="primary" onclick="closeSheet();toast('Filters applied')">Show events</button></div>`;
   if(state.sheet==='id') body = idSheet();
   if(state.sheet==='organizer'){ const e = events[state.eventId];
-    body = `<h2>Contact Organizer</h2><p class="sheet-note"><b>${e.organizer}</b><br>For questions about ${e.title}</p>
-    <button class="contact-row" onclick="toast('Opening WhatsApp (prototype)')"><i>✆</i><span><b>WhatsApp event PIC</b><small>Person in charge of this event</small></span><em>›</em></button>
-    <button class="contact-row" onclick="toast('Calling (prototype)')"><i>☎</i><span><b>Call organizer</b><small>${e.organizer}</small></span><em>›</em></button>
-    <button class="contact-row" onclick="toast('Opening email (prototype)')"><i>✉</i><span><b>Email organizer</b><small>Event enquiries</small></span><em>›</em></button>`; }
+    body = `<h2>Contact ${e.pic[0]}</h2><p class="sheet-note">${e.pic[1]} · ${e.organizer}<br>For questions about ${e.title}</p>
+    <button class="contact-row" onclick="toast('Opening WhatsApp (prototype)')"><i>✆</i><span><b>WhatsApp</b><small>Fastest reply</small></span><em>›</em></button>
+    <button class="contact-row" onclick="toast('Calling (prototype)')"><i>☎</i><span><b>Call</b><small>Mobile</small></span><em>›</em></button>
+    <button class="contact-row" onclick="toast('Opening email (prototype)')"><i>✉</i><span><b>Email</b><small>Event enquiries</small></span><em>›</em></button>`; }
   if(state.sheet==='register'){ const e = events[state.eventId];
     body = `<h2>Register</h2><p class="sheet-note"><b>${e.title}</b><br>${e.date}</p>${e.tickets.map(([n,p],k)=>`<label class="choice ticket"><input type="radio" name="ticket" ${state.ticket===k?'checked':''} onchange="state.ticket=${k}"> <span>${n}</span><b>${p}</b></label>`).join('')}<div class="sheet-actions"><button class="secondary" onclick="closeSheet()">Cancel</button><button class="primary" onclick="confirmRegister()">Confirm</button></div>`; }
   return `<div class="sheet-backdrop" onclick="closeSheet()"></div><div class="sheet"><div class="handle"></div>${body}</div>`;
@@ -256,7 +270,7 @@ function go(page){ if(page==='events'&&state.page!=='detail') state.myOnly=false
 function openMyEvents(){ state.myOnly=true; state.tab='All'; state.page='events'; state.sheet=null; render(false); }
 function openEvent(id){ state.eventId=id; go('detail'); }
 function openRegister(id){ state.eventId=id; state.ticket=0; state.sheet='register'; render(true); }
-function confirmRegister(){ state.registered.add(state.eventId); state.sheet=null; toast(`Registered: ${events[state.eventId].title}`); }
+function confirmRegister(){ state.registered.add(state.eventId); state.myTicket[state.eventId]=state.ticket; state.sheet=null; toast(`Registered: ${events[state.eventId].title}`); }
 function openSheet(name){ state.sheet=name; render(true); }
 function closeSheet(){ state.sheet=null; render(true); }
 function addCart(){ state.cart++; toast('Added to cart'); }
