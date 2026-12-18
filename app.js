@@ -140,7 +140,7 @@ function detail(){
   return `<section class="screen detail-screen">${header('Event Details','events')}
     <div class="detail-hero cover-${e.cover}">${e.short}</div>
     <div class="detail">
-      <div class="detail-tags"><span class="pill">${e.scope}</span><span class="pill soft">${e.cat}</span>${reg?'<span class="pill reg">Registered</span>':''}</div>
+      <div class="detail-tags"><span class="pill">${e.scope}</span><span class="pill soft">${e.cat}</span></div>
       <h1>${e.title}</h1><p class="organizer">Organized by ${e.organizer}</p>
       <div class="price-big">${e.price}</div>
       <div class="info-line"><span>▣</span><div>${e.date}</div></div>
