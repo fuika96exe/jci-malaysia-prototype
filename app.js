@@ -43,8 +43,8 @@ const members = [
 const products = [['2027 Rise as One T-Shirt','RM58.00','JCIM TEE'],["JCI Leader's Jacket",'RM139.00','JCI JACKET'],['JCIM Batik','RM155.00','BATIK'],['JCI Collar Pin','RM16.00','JCI PIN']];
 
 // ---------- Shared pieces ----------
-const tabs = [['home','⌂','Home'],['events','▦','Events'],['directory','⌕','Directory'],['id','▣','Digital ID'],['more','☰','More']];
-const navOwner = { detail:'events', shop:'more', cart:'more' };
+const tabs = [['home','⌂','Home'],['events','▦','Events'],['directory','⌕','Directory'],['more','☰','More']];
+const navOwner = { detail:'events', shop:'more', cart:'more', id:'more' };
 const nav = () => `<nav class="nav">${tabs.map(([p,i,l])=>`<button class="${(navOwner[state.page]||state.page)===p?'selected':''}" onclick="go('${p}')" aria-label="${l}">${i}<small>${l}</small></button>`).join('')}</nav>`;
 const header = (title, back, extra='') => `<header class="top">${back?`<button class="back" onclick="go('${back}')" aria-label="Back">‹</button>`:'<span></span>'}<h1>${title}</h1>${extra||'<span></span>'}</header>`;
 const initials = n => n.replace(/^Dr\.\s*/,'').split(' ').map(w=>w[0]).slice(0,2).join('');
@@ -60,14 +60,14 @@ function home(){
   const next = events.find(isReg);
   // Non-featured first so this list doesn't just repeat the carousel above
   const open = events.filter(e=>!isReg(e)).sort((a,b)=>(a.featured?1:0)-(b.featured?1:0)).slice(0,3);
-  const quick = [["openMyEvents()",'▦','My Events'],["go('id')",'▣','Digital ID'],["go('directory')",'⌕','Find Partners'],["openSheet('contact')",'☎','Contact Us']];
+  const quick = [["openMyEvents()",'▦','My Events'],["go('directory')",'⌕','Find Partners'],["openSheet('contact')",'☎','Contact Us']];
   return `<section class="screen">
     <div class="home-top"><div class="brand">JCI <span class="shield">◈</span></div><button class="icon-btn" onclick="toast('No new notifications')" aria-label="Notifications">🔔</button></div>
     <div class="greet"><span>Good morning,</span><h1>Vincent Chai 👋</h1></div>
     <div class="row-title"><h2>Featured Events</h2></div>
     <div class="featured">${featured.map(e=>`<article class="feature-card cover-${e.cover}" onclick="openEvent(${e.id})"><span class="pill">${e.scope}</span><h2>${e.title}</h2><p>${e.date}<br>⌖ ${e.place}</p><button class="feature-cta ${isReg(e)?'done':''}" onclick="event.stopPropagation();${isReg(e)?`openEvent(${e.id})`:`openRegister(${e.id})`}">${isReg(e)?'Registered ✓':'Register Now'}</button></article>`).join('')}</div>
     ${next?`<button class="next-event" onclick="openEvent(${next.id})"><span>Your next event</span><b>${next.title}</b><small>${next.date} · ${next.place}</small><em>›</em></button>`:''}
-    <div class="quick-grid four">${quick.map(([fn,i,l])=>`<button class="quick" onclick="${fn}"><div class="quick-icon">${i}</div>${l}</button>`).join('')}</div>
+    <div class="quick-grid three">${quick.map(([fn,i,l])=>`<button class="quick" onclick="${fn}"><div class="quick-icon">${i}</div>${l}</button>`).join('')}</div>
     <div class="row-title"><h2>Open for Registration</h2><button onclick="go('events')">View All</button></div>
     ${open.map(eventCard).join('')}
   </section>`;
@@ -76,9 +76,9 @@ function home(){
 function eventsPage(){
   const list = events.filter(e=>(state.tab==='All'||e.cat===state.tab)&&(!state.myOnly||isReg(e)));
   return `<section class="screen">${header('Events')}
-    <div class="segment"><button class="${state.myOnly?'':'on'}" onclick="state.myOnly=false;render()">All Events</button><button class="${state.myOnly?'on':''}" onclick="state.myOnly=true;render()">My Events (${state.registered.size})</button></div>
+    <div class="segment"><button class="${state.myOnly?'':'on'}" onclick="state.myOnly=false;render(true)">All Events</button><button class="${state.myOnly?'on':''}" onclick="state.myOnly=true;render(true)">My Events (${state.registered.size})</button></div>
     <div class="search-row"><label class="search">⌕<input placeholder="Search events…" oninput="liveSearch(this.value,'.event-card')"></label><button class="filter-button" onclick="openSheet('filter')" aria-label="Filter">☷</button></div>
-    <div class="tabs">${['All','Program','Skill Development','Event','Project'].map(x=>`<button class="tab ${state.tab===x?'active':''}" onclick="state.tab='${x}';render()">${x}</button>`).join('')}</div>
+    <div class="tabs">${['All','Program','Skill Development','Event','Project'].map(x=>`<button class="tab ${state.tab===x?'active':''}" onclick="state.tab='${x}';render(true)">${x}</button>`).join('')}</div>
     ${list.length?list.map(eventCard).join(''):`<div class="empty">${state.myOnly?'You have not registered for any events in this category yet.':'No events in this category yet.'}</div>`}
   </section>`;
 }
@@ -115,7 +115,7 @@ function directory(){
 
 function idPage(){
   let cells=''; for(let i=0;i<121;i++){ const on=((i*37+i*i*7)%5)<2 || [0,1,2,10,11,12,22,110,111,112,120].includes(i); cells+=`<i class="${on?'on':''}"></i>`; }
-  return `<section class="screen">${header('Digital ID')}
+  return `<section class="screen">${header('Digital ID','more')}
     <div class="id-card"><div class="id-top"><div class="brand">JCI <span class="shield">◈</span></div><small>Malaysia</small></div>
       <div class="id-person"><div class="settings-avatar">VC</div><div><b>Vincent Chai</b><span>JCI Johor Bahru Entrepreneur</span></div></div>
       <div class="id-grid"><div><small>Member No.</small><b>JCIM-028-0179</b></div><div><small>Status</small><b class="active-status">Active</b></div><div><small>Member since</small><b>2024</b></div><div><small>Valid until</small><b>31 Dec 2027</b></div></div>
@@ -133,6 +133,7 @@ function more(){
       <button class="president-card mt" onclick="toast('Area overview prototype')"><div class="leader-photo">AC</div><div><span>Area Central</span><h3>849 members · 16 LOs</h3><p>Overview of your area</p></div><b>›</b></button>
     </div>
     <div class="more-section"><div class="more-heading"><h2>My JCI</h2></div><div class="explore-section">
+      ${row("go('id')",'▣','Digital ID','Membership card & check-in code')}
       ${row('openMyEvents()','▦','My Events',`${state.registered.size} registered`)}
       ${row("toast('My JCI Career prototype')",'▣','My JCI Career','Positions & trainings')}
       ${row("go('shop')",'♧','JCIM Shop','Merchandise & cart')}
@@ -177,20 +178,23 @@ function sheet(){
 
 // ---------- Actions ----------
 const pages = { home, events:eventsPage, detail, directory, id:idPage, more, shop, cart };
-function render(keepChips){
-  const sx = keepChips ? [...document.querySelectorAll('.chips')].map(c=>c.scrollLeft) : [];
+// keep=true re-renders the same page in place (keeps scroll position); false = fresh page from the top
+function render(keep){
+  const sx = keep ? [...document.querySelectorAll('.chips')].map(c=>c.scrollLeft) : [];
+  const sy = keep ? (document.querySelector('.screen')?.scrollTop||0) : 0;
   app.innerHTML = pages[state.page]() + (state.page!=='detail'?nav():'') + sheet() + (state.toast?`<div class="toast">${state.toast}</div>`:'');
   document.querySelectorAll('.chips').forEach((c,i)=>c.scrollLeft=sx[i]||0);
+  const screen = document.querySelector('.screen'); if(screen) screen.scrollTop = sy;
 }
-function go(page){ if(page==='events'&&state.page!=='detail') state.myOnly=false; state.page=page; state.sheet=null; render(); window.scrollTo(0,0); }
-function openMyEvents(){ state.myOnly=true; state.tab='All'; state.page='events'; state.sheet=null; render(); window.scrollTo(0,0); }
+function go(page){ if(page==='events'&&state.page!=='detail') state.myOnly=false; state.page=page; state.sheet=null; render(false); }
+function openMyEvents(){ state.myOnly=true; state.tab='All'; state.page='events'; state.sheet=null; render(false); }
 function openEvent(id){ state.eventId=id; go('detail'); }
-function openRegister(id){ state.eventId=id; state.ticket=0; state.sheet='register'; render(); }
+function openRegister(id){ state.eventId=id; state.ticket=0; state.sheet='register'; render(true); }
 function confirmRegister(){ state.registered.add(state.eventId); state.sheet=null; toast(`Registered: ${events[state.eventId].title}`); }
-function openSheet(name){ state.sheet=name; render(); }
-function closeSheet(){ state.sheet=null; render(); }
+function openSheet(name){ state.sheet=name; render(true); }
+function closeSheet(){ state.sheet=null; render(true); }
 function addCart(){ state.cart++; toast('Added to cart'); }
-function toggleNotifications(){ state.notifications=!state.notifications; render(); }
+function toggleNotifications(){ state.notifications=!state.notifications; render(true); }
 function liveSearch(q, sel){ q=q.trim().toLowerCase(); document.querySelectorAll(sel).forEach(el=>el.hidden=!!q && !el.textContent.toLowerCase().includes(q)); }
 let toastTimer;
 function toast(message){ state.toast=message; render(true); clearTimeout(toastTimer); toastTimer=setTimeout(()=>{ state.toast=''; render(true); },1800); }

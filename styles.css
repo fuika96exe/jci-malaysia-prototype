@@ -65,3 +65,18 @@ button { border:0; cursor:pointer; }
 .contact-row{display:flex;align-items:center;gap:13px;width:100%;background:none;text-align:left;padding:13px 0;border-top:1px solid var(--line)}.contact-row i{width:38px;height:38px;display:grid;place-items:center;border-radius:11px;background:var(--pale);color:var(--blue);font-style:normal;font-size:19px}.contact-row span{display:grid;gap:2px}.contact-row small{color:var(--muted);font-size:12px}.contact-row em{margin-left:auto;font-style:normal;font-size:24px;color:#758894}
 .choice.ticket span{flex:1}
 @media (min-width:700px){.detail-screen .sticky-action{bottom:38px}}
+
+/* ---------- v2.1 layout: fixed-height app frame, only the page scrolls, nav always at the bottom ---------- */
+#app{height:100vh;height:100dvh;min-height:0;padding-bottom:0;display:flex;flex-direction:column}
+#app>.screen{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.nav{position:static;transform:none;width:100%;flex:0 0 auto;height:auto;min-height:64px;padding:6px 0 calc(6px + env(safe-area-inset-bottom))}
+.nav button small{margin-top:-4px;font-size:10px}
+.quick-grid.three{grid-template-columns:repeat(3,1fr);gap:10px;padding:0 14px 6px}.quick-grid.three .quick-icon{width:54px;height:54px;font-size:23px;border-radius:17px}
+/* bottom-fixed bars sit just above the nav, inside the page's scroll area */
+.detail-screen{padding-bottom:84px}.detail-screen .sticky-action{position:sticky;bottom:12px;left:auto;transform:none;display:block;width:calc(100% - 28px);margin:0 14px}
+.cart-foot{position:sticky;bottom:0;left:auto;transform:none;width:100%;margin-top:auto}
+@media (min-width:700px){
+  #app{height:calc(100vh - 44px);height:calc(100dvh - 44px)}
+  .nav{border-radius:0 0 22px 22px}
+  .detail-screen .sticky-action{bottom:12px}.cart-foot{bottom:0}
+}
