@@ -123,3 +123,7 @@ button { border:0; cursor:pointer; }
 /* Chrome measures sticky offsets inside the scroll box's padding, so the old 98px bottom padding held the Digital ID button high */
 .more-page{padding-bottom:0}
 .id-fab{bottom:12px;margin-bottom:12px}
+
+/* ---------- v2.7 More page: Digital ID button floats without reserving space; small gap after Settings ---------- */
+.more-page>.more-section:last-of-type{margin-bottom:20px}
+.id-fab{margin-top:-84px;margin-bottom:12px}

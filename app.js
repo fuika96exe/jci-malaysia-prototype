@@ -208,7 +208,7 @@ function more(){
       ${row("toast('Appearance prototype')",'☼','Appearance','Light Theme')}
       ${row("toast('Privacy & Terms prototype')",'▤','Privacy & Terms')}
       ${row("toast('Rate the App prototype')",'☆','Rate the App')}
-      ${row("toast('Logout is disabled in this prototype')",'⇥','Logout')}
+      ${row("toast('Logout is disabled in this prototype')",'⇥','Logout','','')}
     </div></div>
     <button class="id-fab" onclick="openSheet('id')" aria-label="Show Digital ID">▣<small>Digital ID</small></button>
   </section>`;
