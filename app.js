@@ -2,7 +2,7 @@ const app = document.querySelector('#app');
 const state = {
   page: 'home', tab: 'All', myOnly: false, eventId: 0,
   industry: null, profession: null, region: 0, cart: 0, notifications: false,
-  toast: '', sheet: null, ticket: 0, registered: new Set([2]), myTicket: {2:0}
+  toast: '', sheet: null, ticket: 0, registered: new Set([2,7,8,9]), myTicket: {2:0,7:0,8:0,9:0}, time: 'Upcoming'
 };
 
 // ---------- Sample data (illustrative only) ----------
@@ -18,11 +18,39 @@ const events = [
   { id:4, title:'Business Networking Night', short:'BIZ<br>NIGHT', cover:'biz', cat:'Program', scope:'Area', date:'20 Feb 2027 · 7:00 PM', place:'Petaling Jaya', price:'RM50', organizer:'JCI Area Central', open:'Member, Alumni',
     about:'Short pitches and open networking for members looking for business partners.', tickets:[['Member','RM50']] },
   { id:5, title:'Public Speaking Workshop', short:'SPEAK<br>UP', cover:'speak', cat:'Skill Development', scope:'Local', date:'6 Mar 2027 · 9:00 AM', place:'JCI Penang Secretariat', price:'RM25', organizer:'JCI Penang', open:'Member, Alumni, Public',
-    about:'Hands-on practice with feedback from certified JCI trainers.', tickets:[['Member','RM25'],['Public','RM45']] }
+    about:'Hands-on practice with feedback from certified JCI trainers.', tickets:[['Member','RM25'],['Public','RM45']] },
+  { id:6, title:'Year-End Fellowship Night', short:'YEAR<br>END', cover:'biz', cat:'Event', scope:'Local', date:'27 Dec 2026 · 7:30 PM', place:'Kuching Waterfront', price:'RM45', organizer:'JCI Kuching', open:'Member, Alumni',
+    about:'Dinner and fellowship to close the JCI year with members and alumni.', tickets:[['Member','RM45']] },
+  // Past events (the member attended 7, 8 and 9)
+  { id:7, title:'Kuching Charity Run', short:'CHARITY<br>RUN', cover:'hike', cat:'Project', scope:'Local', date:'12 Oct 2026 · 6:30 AM', place:'Kuching Waterfront', price:'RM35', organizer:'JCI Kuching', open:'Member, Alumni, Public',
+    about:'A 5 km community run raising funds for local children\'s homes.', tickets:[['Runner','RM35']] },
+  { id:8, title:'Effective Leadership Training', short:'LEAD<br>TRAIN', cover:'speak', cat:'Skill Development', scope:'Local', date:'21 Nov 2026 · 9:00 AM', place:'JCI Kuching Secretariat', price:'RM20', organizer:'JCI Kuching', open:'Member, Alumni',
+    about:'One-day leadership training by certified JCI trainers.', tickets:[['Member','RM20']] },
+  { id:9, title:'Area Convention 2026', short:'AREA<br>CON', cover:'inspire', cat:'Event', scope:'Area', date:'15 Aug 2026 · 9:00 AM', place:'Miri', price:'RM120', organizer:'JCI Area Sabah & Sarawak', open:'Member, Alumni',
+    about:'Annual area convention with trainings, awards and the area general assembly.', tickets:[['Delegate','RM120']] },
+  { id:10, title:'National Convention 2026', short:'NATCON<br>2026', cover:'toym', cat:'Event', scope:'National', date:'6 Jun 2026 · 9:00 AM', place:'Kuala Lumpur', price:'RM280', organizer:'JCI Malaysia', open:'Member, Alumni',
+    about:'The yearly national convention of JCI Malaysia.', tickets:[['Delegate','RM280']] }
 ];
 // Person in charge (PIC) for each event, shown on the event's Contact Organizer card
-[['Amanda Wee','Project Director'],['Jessica Lo','Event Chair'],['Brandon Tay','Event Chair'],['Faizal Rahim','Program Director'],['Cheng Li Ting','Event Chair'],['Hidayah Omar','Program Director']]
+[['Amanda Wee','Project Director'],['Jessica Lo','Event Chair'],['Brandon Tay','Event Chair'],['Faizal Rahim','Program Director'],['Cheng Li Ting','Event Chair'],['Hidayah Omar','Program Director'],
+ ['Ivy Sim','Event Chair'],['Ahmad Faris','Project Director'],['Grace Ting','Training Director'],['Kenny Wong','Convention Chair'],['Lim Siew Ling','Convention Chair']]
   .forEach((pic,i)=>events[i].pic=pic);
+// Real dates, parsed from the display text, for sorting and the time filter
+// (parsed by hand: iPhone Safari rejects strings like "6 Feb 2027 7:30 PM")
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+events.forEach(e=>{
+  const [, d, mon, y, h, min, ap] = e.date.match(/(\d+) (\w{3}) (\d{4}) · (\d+):(\d+) (AM|PM)/);
+  e.when = new Date(+y, MONTHS.indexOf(mon), +d, (+h % 12) + (ap==='PM'?12:0), +min);
+});
+const startOfToday = () => { const d=new Date(); d.setHours(0,0,0,0); return d; };
+const isPast = e => e.when < startOfToday();
+const timeFilters = {
+  'Upcoming': e=>!isPast(e),
+  'This Month': e=>{ const t=new Date(); return e.when.getMonth()===t.getMonth() && e.when.getFullYear()===t.getFullYear(); },
+  'Next 3 Months': e=>{ const t=startOfToday(), end=new Date(t); end.setMonth(end.getMonth()+3); return e.when>=t && e.when<=end; },
+  'Past': e=>isPast(e),
+  'All Time': ()=>true
+};
 
 // Directory goes broad → narrow: industry → profession → members
 const industries = [
@@ -99,17 +127,21 @@ const header = (title, back, extra='') => `<header class="top">${back?`<button c
 const initials = n => n.replace(/^Dr\.\s*/,'').split(' ').map(w=>w[0]).slice(0,2).join('');
 const isReg = e => state.registered.has(e.id);
 
+const byDate = (a,b)=>a.when-b.when;
 function eventCard(e){
-  const reg = isReg(e), t = reg ? e.tickets[state.myTicket[e.id] ?? 0] : null;
-  return `<article class="event-card ${reg?'reg-card':''}" onclick="openEvent(${e.id})">${reg?'<span class="reg-badge">✓ Going</span>':''}<div class="poster cover-${e.cover}">${e.short}</div><div class="event-info"><span class="pill">${e.scope}</span><h3>${e.title}</h3><div class="meta">▣ ${e.date}<br>⌖ ${e.place}</div>${reg?`<div class="price going">${t[0]} ticket · ${t[1]}</div>`:`<div class="price">${e.price}</div>`}</div></article>`;
+  const reg = isReg(e), past = isPast(e), t = reg ? e.tickets[state.myTicket[e.id] ?? 0] : null;
+  const cls = past ? (reg?'past-card attended':'past-card') : (reg?'reg-card':'');
+  const badge = past ? (reg?'<span class="reg-badge done">✓ Attended</span>':'<span class="reg-badge ended">Ended</span>') : (reg?'<span class="reg-badge">✓ Going</span>':'');
+  const line = reg ? `<div class="price going">${t[0]} ticket · ${t[1]}</div>` : past ? '<div class="price ended">Event ended</div>' : `<div class="price">${e.price}</div>`;
+  return `<article class="event-card ${cls}" onclick="openEvent(${e.id})">${badge}<div class="poster cover-${e.cover}">${e.short}</div><div class="event-info"><span class="pill">${e.scope}</span><h3>${e.title}</h3><div class="meta">▣ ${e.date}<br>⌖ ${e.place}</div>${line}</div></article>`;
 }
 
 // ---------- Pages ----------
 function home(){
-  const featured = events.filter(e=>e.featured);
-  const next = events.find(isReg);
+  const featured = events.filter(e=>e.featured&&!isPast(e));
+  const next = events.filter(e=>isReg(e)&&!isPast(e)).sort(byDate)[0];
   // Non-featured first so this list doesn't just repeat the carousel above
-  const open = events.filter(e=>!isReg(e)).sort((a,b)=>(a.featured?1:0)-(b.featured?1:0)).slice(0,3);
+  const open = events.filter(e=>!isReg(e)&&!isPast(e)).sort(byDate).sort((a,b)=>(a.featured?1:0)-(b.featured?1:0)).slice(0,3);
   return `<section class="screen">
     <div class="home-top"><div class="brand">JCI <span class="shield">◈</span></div><button class="icon-btn" onclick="toast('No new notifications')" aria-label="Notifications">🔔</button></div>
     <div class="row-title"><h2>Featured Events</h2></div>
@@ -120,29 +152,37 @@ function home(){
   </section>`;
 }
 
-// Registered events always come first, under their own heading, then everything else
+// Groups, top to bottom: my upcoming events, other upcoming (public) events, past events (newest first)
 function eventGroups(list){
-  const mine = list.filter(isReg), rest = list.filter(e=>!isReg(e));
-  if(!mine.length || !rest.length) return list.map(eventCard).join('');
-  return `<div class="group-title reg">Upcoming Events (${mine.length})</div>${mine.map(eventCard).join('')}<div class="group-title">Public Events</div>${rest.map(eventCard).join('')}`;
+  const mine = list.filter(e=>isReg(e)&&!isPast(e)).sort(byDate);
+  const pub = list.filter(e=>!isReg(e)&&!isPast(e)).sort(byDate);
+  const past = list.filter(isPast).sort((a,b)=>b.when-a.when);
+  const group = (title,cls,items)=>items.length?`<div class="group-title ${cls}">${title} (${items.length})</div>${items.map(eventCard).join('')}`:'';
+  return group('Upcoming Events','reg',mine) + group('Public Events','',pub) + group(state.myOnly?'Attended':'Past Events','past',past);
 }
 
 function eventsPage(){
-  const list = events.filter(e=>(state.tab==='All'||e.cat===state.tab)&&(!state.myOnly||isReg(e)));
+  const list = events.filter(e=>(state.tab==='All'||e.cat===state.tab)&&(!state.myOnly||isReg(e))&&timeFilters[state.time](e));
   return `<section class="screen"><div class="page-top"></div>
     <div class="search-row"><label class="search">⌕<input placeholder="Search events…" oninput="liveSearch(this.value,'.event-card')"></label><button class="filter-button" onclick="openSheet('filter')" aria-label="Filter">☷</button></div>
-    <div class="segment"><button class="${state.myOnly?'':'on'}" onclick="state.myOnly=false;render(true)">All Events</button><button class="${state.myOnly?'on':''}" onclick="state.myOnly=true;render(true)">My Events (${state.registered.size})</button></div>
+    <div class="segment"><button class="${state.myOnly?'':'on'}" onclick="setEventView(false)">All Events</button><button class="${state.myOnly?'on':''}" onclick="setEventView(true)">My Events (${state.registered.size})</button></div>
     <div class="tabs">${['All','Program','Skill Development','Event','Project'].map(x=>`<button class="tab ${state.tab===x?'active':''}" onclick="state.tab='${x}';render(true)">${x}</button>`).join('')}</div>
-    ${list.length?eventGroups(list):`<div class="empty">${state.myOnly?'You have not registered for any events in this category yet.':'No events in this category yet.'}</div>`}
+    <div class="chips small time-chips"><span class="chips-label">◷ When</span>${Object.keys(timeFilters).map(k=>`<button class="chip ${state.time===k?'on':''}" onclick="state.time='${k}';render(true)">${k}</button>`).join('')}</div>
+    ${list.length?eventGroups(list):`<div class="empty">No events for this time range${state.myOnly?' in My Events':''}.</div>`}
   </section>`;
 }
+// All Events opens on upcoming events; My Events opens on all time so past events show too
+function setEventView(mine){ state.myOnly=mine; state.time = mine?'All Time':'Upcoming'; render(true); }
 
 function detail(){
   const e = events[state.eventId], reg = isReg(e);
   const [picName, picRole] = e.pic;
   const t = e.tickets[state.myTicket[e.id] ?? 0];
   // The action bar sits outside the scrolling page, like the nav bar, so it never covers the text
-  const bar = reg
+  const bar = isPast(e)
+    ? (reg ? `<div class="action-bar attended"><div class="bar-info"><b>✓ You attended</b><small>${t[0]} ticket · ${e.date.split(' · ')[0]}</small></div><button class="bar-btn ghost" onclick="toast('Certificate prototype')">Certificate</button></div>`
+           : `<div class="action-bar attended"><div class="bar-info"><b>This event has ended</b><small>${e.date.split(' · ')[0]}</small></div></div>`)
+    : reg
     ? `<div class="action-bar registered"><div class="bar-info"><b>✓ You're going</b><small>${t[0]} ticket · ${t[1]}</small></div><button class="bar-btn ghost" onclick="openSheet('id')">Check-in Code</button></div>`
     : `<div class="action-bar"><div class="bar-info"><small>Price</small><b>${e.price}</b></div><button class="bar-btn" onclick="openRegister(${e.id})">Register Now</button></div>`;
   return `<section class="screen detail-screen">${header('Event Details','events')}
@@ -274,8 +314,8 @@ function render(keep){
   document.querySelectorAll('.chips').forEach((c,i)=>c.scrollLeft=sx[i]||0);
   const screen = document.querySelector('.screen'); if(screen) screen.scrollTop = sy;
 }
-function go(page){ if(page==='events'&&state.page!=='detail') state.myOnly=false; state.page=page; state.sheet=null; render(false); }
-function openMyEvents(){ state.myOnly=true; state.tab='All'; state.page='events'; state.sheet=null; render(false); }
+function go(page){ if(page==='events'&&state.page!=='detail'){ state.myOnly=false; state.time='Upcoming'; } state.page=page; state.sheet=null; render(false); }
+function openMyEvents(){ state.myOnly=true; state.time='All Time'; state.tab='All'; state.page='events'; state.sheet=null; render(false); }
 function openEvent(id){ state.eventId=id; go('detail'); }
 function openRegister(id){ state.eventId=id; state.ticket=0; state.sheet='register'; render(true); }
 function confirmRegister(){ state.registered.add(state.eventId); state.myTicket[state.eventId]=state.ticket; state.sheet=null; toast(`You're going: ${events[state.eventId].title}`); }

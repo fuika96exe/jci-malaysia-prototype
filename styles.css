@@ -155,3 +155,18 @@ button { border:0; cursor:pointer; }
 .price.going{color:#0a7f74}
 .group-title{padding:18px 20px 0;font-size:13px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:var(--muted)}
 .group-title.reg{color:var(--blue)}
+
+/* ---------- v3.2 past events and time filter ---------- */
+.time-chips{align-items:center;padding-top:12px}
+.chips-label{flex:0 0 auto;font-size:12px;font-weight:700;color:var(--muted);margin-right:2px}
+.past-card{background:#f6f7f8;box-shadow:none;border:1px solid #e3e7ea}
+.past-card .poster{filter:grayscale(.55) brightness(.92)}
+.past-card h3{color:#4a5a66}
+.past-card.attended{border-color:#cfd8de}
+.reg-badge.done{background:#5f7482}
+.reg-badge.ended{background:#a3afb8}
+.price.ended{color:#8795a0;font-weight:600}
+.group-title.past{color:#7b8a95}
+.action-bar.attended{background:#f1f4f6;border-top-color:#dde3e7}
+.action-bar.attended .bar-info b{color:#4a5a66;font-size:16px}
+.past-card .price.going{color:#5f7482}
