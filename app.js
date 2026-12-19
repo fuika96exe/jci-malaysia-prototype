@@ -9,9 +9,9 @@ const MY_LO = 'JCI Kuching';
 
 // ---------- Sample data (illustrative only) ----------
 const events = [
-  { id:0, title:'2027 TOYM Awards Night', short:'TOYM<br>2027', cover:'toym', cat:'Project', scope:'National', date:'18 Sep 2027 · 7:00 PM', place:'Kuala Lumpur', price:'From RM238', organizer:'JCI Malaysia', open:'Member, Alumni, Public', featured:true,
+  { id:0, title:'2027 TOYM Awards Night', short:'TOYM<br>2027', img:'ev-gmm.jpg', cover:'toym', cat:'Project', scope:'National', date:'18 Sep 2027 · 7:00 PM', place:'Kuala Lumpur', price:'From RM238', organizer:'JCI Malaysia', open:'Member, Alumni, Public', featured:true,
     about:'The Ten Outstanding Young Malaysians awards night, celebrating young people creating lasting change.', tickets:[['Super Early Bird','RM238'],['Normal','RM288']] },
-  { id:1, title:'JCIM Inspire 2.0', short:'INSPIRE<br>2.0', cover:'inspire', cat:'Skill Development', scope:'Area', date:'23 Jan 2027 · 10:30 AM', place:'JCI Kuching Secretariat', price:'RM10', organizer:'JCI Area Sarawak', open:'Member, Alumni', featured:true,
+  { id:1, title:'JCIM Inspire 2.0', short:'INSPIRE<br>2.0', img:'ev-inspire.jpg', cover:'inspire', cat:'Skill Development', scope:'Area', date:'23 Jan 2027 · 10:30 AM', place:'JCI Kuching Secretariat', price:'RM10', organizer:'JCI Area Sarawak', open:'Member, Alumni', featured:true,
     about:'A half-day leadership and personal growth session with guest trainers.', tickets:[['Member','RM10'],['Non-member','RM20']] },
   { id:2, title:'JCI Lutong GMM 1: Gratitude Bake', short:'GMM<br>BAKE', img:'ev-bake.jpg', cover:'gmm', cat:'Event', scope:'Local', date:'7 Feb 2027 · 2:00 PM', place:'JCI Lutong Secretariat', price:'RM30 – RM40', organizer:'JCI Lutong', open:'Member, Alumni',
     about:'General members meeting followed by a festive Chinese New Year cookie baking session.', tickets:[['Member','RM30'],['Guest','RM40']] },
@@ -392,7 +392,6 @@ function more(){
     <div class="member-summary"><div class="settings-avatar">VC</div><div class="ms-text"><b>Vincent Chai</b><small>JCI Kuching · Member</small></div><button class="id-btn" onclick="openSheet('id')" aria-label="Show Digital ID">${ic('idcard')}<small>Digital ID</small></button></div>
     <div class="more-section"><div class="more-heading"><h2>JCI Malaysia</h2></div>
       <button class="msg-card" onclick="toast('National President message prototype')"><img src="img/msg-president.jpg" alt="JCI Malaysia is a 5-Stars Premier Youth Organization. Message from the JCI Malaysia National President"></button>
-      <button class="msg-card" onclick="toast('Area overview prototype')"><img src="img/msg-area.jpg" alt="Overview of JCI Malaysia Area"></button>
     </div>
     <div class="more-section"><div class="more-heading"><h2>My JCI</h2></div><div class="explore-section">
       ${row("go('profile')",'idcard','My Business Profile','How members find you in the Directory')}
