@@ -2,7 +2,7 @@ const app = document.querySelector('#app');
 const state = {
   page: 'home', tab: 'All', myOnly: false, eventId: 0,
   industry: null, profession: null, region: 0, cart: 0, notifications: false,
-  toast: '', sheet: null, ticket: 0, registered: new Set([2,5,6,7,8,9,11,12,13,14,15,16]), myTicket: {2:0,5:0,6:0,7:0,8:0,9:0,11:0,12:0,13:0,14:0,15:0,16:0}, time: 'Upcoming'
+  toast: '', sheet: null, ticket: 0, registered: new Set([2,5,6,7,8,9,11,12,13,14,15,16]), myTicket: {2:0,5:0,6:0,7:0,8:0,9:0,11:0,12:0,13:0,14:0,15:0,16:0}, time: null
 };
 
 // ---------- Sample data (illustrative only) ----------
@@ -178,19 +178,21 @@ function eventGroups(list){
 
 function eventsPage(){
   // All Events never shows past events, so it only offers forward-looking ranges; My Events also has Past and All Time
-  const timeOptions = state.myOnly ? Object.keys(timeFilters) : ['Upcoming','This Month','Next 3 Months'];
-  if(!timeOptions.includes(state.time)) state.time = 'Upcoming';
-  const list = events.filter(e=>(state.tab==='All'||e.cat===state.tab)&&(state.myOnly?isReg(e):!isPast(e))&&timeFilters[state.time](e));
+  // (no time chip selected = every upcoming event; tapping the selected chip again clears it)
+  const timeOptions = state.myOnly ? Object.keys(timeFilters) : ['This Month','Next 3 Months'];
+  if(state.time && !timeOptions.includes(state.time)) state.time = state.myOnly ? 'All Time' : null;
+  const list = events.filter(e=>(state.tab==='All'||e.cat===state.tab)&&(state.myOnly?isReg(e):!isPast(e))&&(!state.time||timeFilters[state.time](e)));
   return `<section class="screen"><div class="page-top"></div>
     <div class="search-row"><label class="search">⌕<input placeholder="Search events…" oninput="liveSearch(this.value,'.event-card')"></label><button class="filter-button" onclick="openSheet('filter')" aria-label="Filter">☷</button></div>
     <div class="segment"><button class="${state.myOnly?'':'on'}" onclick="setEventView(false)">All Events</button><button class="${state.myOnly?'on':''}" onclick="setEventView(true)">My Events (${state.registered.size})</button></div>
     <div class="tabs">${['All','Program','Skill Development','Event','Project'].map(x=>`<button class="tab ${state.tab===x?'active':''}" onclick="state.tab='${x}';render(true)">${x}</button>`).join('')}</div>
-    <div class="chips small time-chips">${timeOptions.map(k=>`<button class="chip ${state.time===k?'on':''}" onclick="state.time='${k}';render(true)">${k}</button>`).join('')}</div>
+    <div class="chips small time-chips">${timeOptions.map(k=>`<button class="chip ${state.time===k?'on':''}" onclick="pickTime('${k}')">${k}</button>`).join('')}</div>
     ${list.length?eventGroups(list):`<div class="empty">No events for this time range${state.myOnly?' in My Events':''}.</div>`}
   </section>`;
 }
 // All Events opens on upcoming events; My Events opens on all time so past events show too
-function setEventView(mine){ state.myOnly=mine; state.time = mine?'All Time':'Upcoming'; render(true); }
+function setEventView(mine){ state.myOnly=mine; state.time = mine?'All Time':null; render(true); }
+function pickTime(k){ state.time = state.time===k ? (state.myOnly?'All Time':null) : k; render(true); }
 
 function detail(){
   const e = events[state.eventId], reg = isReg(e);
@@ -332,7 +334,7 @@ function render(keep){
   document.querySelectorAll('.chips').forEach((c,i)=>c.scrollLeft=sx[i]||0);
   const screen = document.querySelector('.screen'); if(screen) screen.scrollTop = sy;
 }
-function go(page){ if(page==='events'&&state.page!=='detail'){ state.myOnly=false; state.time='Upcoming'; } state.page=page; state.sheet=null; render(false); }
+function go(page){ if(page==='events'&&state.page!=='detail'){ state.myOnly=false; state.time=null; } state.page=page; state.sheet=null; render(false); }
 function openMyEvents(){ state.myOnly=true; state.time='All Time'; state.tab='All'; state.page='events'; state.sheet=null; render(false); }
 function openEvent(id){ state.eventId=id; go('detail'); }
 function openRegister(id){ state.eventId=id; state.ticket=0; state.sheet='register'; render(true); }
