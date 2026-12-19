@@ -101,7 +101,7 @@ const isReg = e => state.registered.has(e.id);
 
 function eventCard(e){
   const reg = isReg(e), t = reg ? e.tickets[state.myTicket[e.id] ?? 0] : null;
-  return `<article class="event-card ${reg?'reg-card':''}" onclick="openEvent(${e.id})">${reg?'<span class="reg-badge">✓ Registered</span>':''}<div class="poster cover-${e.cover}">${e.short}</div><div class="event-info"><span class="pill">${e.scope}</span><h3>${e.title}</h3><div class="meta">▣ ${e.date}<br>⌖ ${e.place}</div>${reg?`<div class="price going">${t[0]} ticket · ${t[1]}</div>`:`<div class="price">${e.price}</div>`}</div></article>`;
+  return `<article class="event-card ${reg?'reg-card':''}" onclick="openEvent(${e.id})">${reg?'<span class="reg-badge">✓ Going</span>':''}<div class="poster cover-${e.cover}">${e.short}</div><div class="event-info"><span class="pill">${e.scope}</span><h3>${e.title}</h3><div class="meta">▣ ${e.date}<br>⌖ ${e.place}</div>${reg?`<div class="price going">${t[0]} ticket · ${t[1]}</div>`:`<div class="price">${e.price}</div>`}</div></article>`;
 }
 
 // ---------- Pages ----------
@@ -113,7 +113,7 @@ function home(){
   return `<section class="screen">
     <div class="home-top"><div class="brand">JCI <span class="shield">◈</span></div><button class="icon-btn" onclick="toast('No new notifications')" aria-label="Notifications">🔔</button></div>
     <div class="row-title"><h2>Featured Events</h2></div>
-    <div class="featured">${featured.map(e=>`<article class="feature-card cover-${e.cover}" onclick="openEvent(${e.id})"><span class="pill">${e.scope}</span><h2>${e.title}</h2><p>${e.date}<br>⌖ ${e.place}</p><button class="feature-cta ${isReg(e)?'done':''}" onclick="event.stopPropagation();${isReg(e)?`openEvent(${e.id})`:`openRegister(${e.id})`}">${isReg(e)?'Registered ✓':'Register Now'}</button></article>`).join('')}</div>
+    <div class="featured">${featured.map(e=>`<article class="feature-card cover-${e.cover}" onclick="openEvent(${e.id})"><span class="pill">${e.scope}</span><h2>${e.title}</h2><p>${e.date}<br>⌖ ${e.place}</p><button class="feature-cta ${isReg(e)?'done':''}" onclick="event.stopPropagation();${isReg(e)?`openEvent(${e.id})`:`openRegister(${e.id})`}">${isReg(e)?'Going ✓':'Register Now'}</button></article>`).join('')}</div>
     ${next?`<button class="next-event" onclick="openEvent(${next.id})"><span>Your next event</span><b>${next.title}</b><small>${next.date} · ${next.place}</small><em>›</em></button>`:''}
     <div class="row-title"><h2>Open for Registration</h2><button onclick="go('events')">View All</button></div>
     ${open.map(eventCard).join('')}
@@ -124,7 +124,7 @@ function home(){
 function eventGroups(list){
   const mine = list.filter(isReg), rest = list.filter(e=>!isReg(e));
   if(!mine.length || !rest.length) return list.map(eventCard).join('');
-  return `<div class="group-title reg">✓ Registered (${mine.length})</div>${mine.map(eventCard).join('')}<div class="group-title">Upcoming Events</div>${rest.map(eventCard).join('')}`;
+  return `<div class="group-title reg">Upcoming Events (${mine.length})</div>${mine.map(eventCard).join('')}<div class="group-title">Public Events</div>${rest.map(eventCard).join('')}`;
 }
 
 function eventsPage(){
@@ -143,7 +143,7 @@ function detail(){
   const t = e.tickets[state.myTicket[e.id] ?? 0];
   // The action bar sits outside the scrolling page, like the nav bar, so it never covers the text
   const bar = reg
-    ? `<div class="action-bar registered"><div class="bar-info"><b>✓ You're registered</b><small>${t[0]} ticket · ${t[1]}</small></div><button class="bar-btn ghost" onclick="openSheet('id')">Check-in Code</button></div>`
+    ? `<div class="action-bar registered"><div class="bar-info"><b>✓ You're going</b><small>${t[0]} ticket · ${t[1]}</small></div><button class="bar-btn ghost" onclick="openSheet('id')">Check-in Code</button></div>`
     : `<div class="action-bar"><div class="bar-info"><small>Price</small><b>${e.price}</b></div><button class="bar-btn" onclick="openRegister(${e.id})">Register Now</button></div>`;
   return `<section class="screen detail-screen">${header('Event Details','events')}
     <div class="detail-hero cover-${e.cover}">${e.short}</div>
@@ -278,7 +278,7 @@ function go(page){ if(page==='events'&&state.page!=='detail') state.myOnly=false
 function openMyEvents(){ state.myOnly=true; state.tab='All'; state.page='events'; state.sheet=null; render(false); }
 function openEvent(id){ state.eventId=id; go('detail'); }
 function openRegister(id){ state.eventId=id; state.ticket=0; state.sheet='register'; render(true); }
-function confirmRegister(){ state.registered.add(state.eventId); state.myTicket[state.eventId]=state.ticket; state.sheet=null; toast(`Registered: ${events[state.eventId].title}`); }
+function confirmRegister(){ state.registered.add(state.eventId); state.myTicket[state.eventId]=state.ticket; state.sheet=null; toast(`You're going: ${events[state.eventId].title}`); }
 function openSheet(name){ state.sheet=name; render(true); }
 function closeSheet(){ state.sheet=null; render(true); }
 function addCart(){ state.cart++; toast('Added to cart'); }
