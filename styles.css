@@ -333,3 +333,51 @@ body,button,input,select,textarea{font-family:Roboto,-apple-system,BlinkMacSyste
 .event-info h3{font-weight:700}
 .home-hero{aspect-ratio:828/650}
 .home-sheet{margin-top:-24px}
+
+/* ============ v5.2 shorter hero, bell on the right, clearer search bars, Directory restyle ============ */
+/* Home */
+.home-hero{aspect-ratio:828/560}
+.hero-avatar{display:none}
+.hero-bell{left:auto;right:5%;top:9%;width:44px;height:44px;border-radius:50%;background:#ffffff26;color:#fff;display:grid;place-items:center}
+.hero-bell .ic{width:24px;height:24px}
+.hero-bell b{top:-3px;right:-3px}
+.home-sheet{margin-top:-24px;padding-top:14px}
+/* Search bars: white, outlined, with a shadow so they stand out on the grey page */
+.search,.directory-search{height:48px;background:#fff;border:1px solid #d5dde3;border-radius:14px;box-shadow:0 2px 8px #1f2a3312;color:#7d8a94;font-size:16px;gap:10px;padding:0 14px}
+.search .ic{width:20px;height:20px}
+.search input{font-size:16px;color:var(--ink);background:transparent}
+.search input::placeholder{color:#8f9aa3}
+.search-row{gap:10px}
+.search-row .filter-button{flex:0 0 48px;height:48px;border-radius:14px;background:#fff;border:1px solid #d5dde3;box-shadow:0 2px 8px #1f2a3312;color:#3d4b55;display:grid;place-items:center}
+.search-row .filter-button .ic{width:21px;height:21px}
+.search-row .filter-button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+/* Directory */
+.directory-search{display:flex;align-items:center;margin:0 20px}
+.chips.small .chip{background:#fff;border:1px solid #d5dde3;color:#3d4b55;font-weight:500}
+.chips.small .chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.lo-chip{display:inline-flex;align-items:center;gap:4px}
+.lo-chip .ic{width:14px;height:14px}
+.result-head{padding:14px 20px 8px;font-size:13px;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+.accordion{margin:0 20px 24px;padding:0;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 2px 10px #1f2a3310}
+.acc,.acc.open{border:0;border-bottom:1px solid #edf0f2;border-radius:0;margin:0;box-shadow:none;background:#fff}
+.acc:last-child{border-bottom:0}
+.acc-head{padding:12px 14px;gap:12px}
+.acc-head i{width:40px;height:40px;border-radius:12px;background:var(--tile);color:var(--tile-ic)}
+.acc-head i .ic{width:21px;height:21px}
+.acc-head b{font-size:16px;font-weight:500}
+.acc-chev{margin-left:auto;color:#a3adb5;transition:transform .18s}
+.acc.open .acc-chev{transform:rotate(180deg);color:var(--blue)}
+.acc.open .acc-head b{color:var(--blue)}
+.acc-body{background:#f7f9fa;border-top:1px solid #edf0f2}
+.acc-item{padding:12px 14px 12px 66px;font-size:15px;border-top:1px solid #edf0f2}
+.acc-item small{background:#e9eef2;border:0;color:#52616a;font-weight:500}
+.dir-back{padding:12px 20px 0}
+.dir-back button{display:flex;align-items:center;gap:2px;background:none;color:var(--blue);font-size:15px;padding:0;margin-left:-4px}
+.dir-back h2{font-size:22px;font-weight:700;margin:6px 0 0}
+/* Member cards: white cards with icon buttons */
+.member{margin:0 20px 12px;padding:16px;background:#fff;border:0;border-radius:16px;box-shadow:0 2px 10px #1f2a3310}
+.member .avatar{background:var(--tile);color:var(--tile-ic)}
+.member-body strong{font-weight:700}
+.member-actions button{display:flex;align-items:center;justify-content:center;gap:5px;border-color:#d5dde3;border-radius:10px;padding:9px 4px;font-weight:500}
+.member-actions .ic{width:16px;height:16px}
+.home-hero{aspect-ratio:828/578}

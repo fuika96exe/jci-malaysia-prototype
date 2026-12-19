@@ -157,8 +157,31 @@ const ICONS = {
   award:'<circle cx="12" cy="8" r="6"/><path d="M15.5 13.5 17 22l-5-3-5 3 1.5-8.5"/>',
   crown:'<path d="M2 19h20M4 19 3 8l5 4 4-7 4 7 5-4-1 11"/>',
   qr:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM21 14v.01M14 21h.01M17 21h4v-4"/>',
-  chevron:'<path d="m9 18 6-6-6-6"/>'
+  chevron:'<path d="m9 18 6-6-6-6"/>',
+  chevdown:'<path d="m6 9 6 6 6-6"/>',
+  back:'<path d="m15 18-6-6 6-6"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  sliders:'<path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/>',
+  bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+  phone:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>',
+  mail:'<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>',
+  chat:'<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"/>',
+  briefcase:'<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>',
+  banknote:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/>',
+  megaphone:'<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
+  bag:'<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/>',
+  building:'<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M12 6h.01M16 6h.01M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01"/>',
+  utensils:'<path d="M3 2v7a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6a2 2 0 0 0 2 2h3zm0 0v7"/>',
+  laptop:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/>',
+  heart:'<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/>',
+  truck:'<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2M15 18H9M19 18h2a1 1 0 0 0 1-1v-3.6a1 1 0 0 0-.2-.6l-3.5-4.4a1 1 0 0 0-.8-.4H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>',
+  factory:'<path d="M2 20a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8l-7 5V8l-7 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2z"/>',
+  leaf:'<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10z"/><path d="M2 21c0-3 1.9-5.4 5.2-6"/>',
+  landmark:'<path d="M3 22h18M6 18v-7M10 18v-7M14 18v-7M18 18v-7M12 2l8 5H4z"/>',
+  grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>'
 };
+// Line icon for each industry in the Directory
+const INDUSTRY_IC = {'Professional Services':'briefcase','Business & Finance':'banknote','Media & Marketing':'megaphone','Retail':'bag','Property':'building','Food & Beverage':'utensils','Technology':'laptop','Health & Medical':'heart','Education':'cap','Logistics & Transportation':'truck','Manufacturing':'factory','Agriculture & Environment':'leaf','Government & Public Sector':'landmark','Others':'grid'};
 const ic = (name, cls='') => `<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
 const tabs = [['home','home','Home'],['events','calendar','Events'],['directory','users','Directory'],['more','menu','More']];
 const navOwner = { detail:'events', shop:'more', cart:'more', profile:'more', notifications:'home' };
@@ -186,8 +209,7 @@ function home(){
   const unread = state.readNotes ? 0 : notes().length;
   return `<section class="screen home-screen">
     <div class="home-hero" role="img" aria-label="JCI Malaysia · Together we create lasting change">
-      <button class="hero-bell" onclick="go('notifications')" aria-label="Notifications">${unread?`<b>${unread}</b>`:''}</button>
-      <button class="hero-avatar" onclick="go('more')" aria-label="My profile">VC</button>
+      <button class="hero-bell" onclick="go('notifications')" aria-label="Notifications">${ic('bell')}${unread?`<b>${unread}</b>`:''}</button>
     </div>
     <div class="home-sheet">
       ${next?`<div class="next-event" onclick="openEvent(${next.id})">
@@ -253,7 +275,7 @@ function eventsPage(){
   const list = events.filter(e=>(state.tab==='All'||e.cat===state.tab)&&(state.myOnly?isReg(e):!isPast(e)&&!isReg(e))&&timeFilters[state.time](e)&&(!state.scopes.size||state.scopes.has(e.scope)));
   const nScopes = state.scopes.size;
   return `<section class="screen"><div class="page-top"></div>
-    <div class="search-row"><label class="search">⌕<input placeholder="Search events…" oninput="liveSearch(this.value,'.event-card')"></label><button class="filter-button ${nScopes?'on':''}" onclick="openFilter()" aria-label="Filter by Local, Area or National">☷${nScopes?`<b>${nScopes}</b>`:''}</button></div>
+    <div class="search-row"><label class="search">${ic('search')}<input placeholder="Search events…" oninput="liveSearch(this.value,'.event-card')"></label><button class="filter-button ${nScopes?'on':''}" onclick="openFilter()" aria-label="Filter by Local, Area or National">${ic('sliders')}${nScopes?`<b>${nScopes}</b>`:''}</button></div>
     ${nScopes?`<div class="active-filter">Showing ${[...state.scopes].join(', ')} events <button onclick="state.scopes.clear();render(true)">Clear ×</button></div>`:''}
     <div class="segment"><button class="${state.myOnly?'':'on'}" onclick="setEventView(false)">All Events</button><button class="${state.myOnly?'on':''}" onclick="setEventView(true)">My Events (${state.registered.size})</button></div>
     <div class="tabs">${['All','Program','Skill Development','Event','Project'].map(x=>`<button class="tab ${state.tab===x?'active':''}" onclick="state.tab='${x}';render(true)">${x}</button>`).join('')}</div>
@@ -295,7 +317,7 @@ function detail(){
 }
 
 function memberCard(m){
-  return `<article class="member"><div class="avatar">${initials(m.name)}</div><div class="member-body"><strong>${m.name}</strong><span>${m.company}</span><div class="tags"><em>${m.profession}</em><em>${m.lo}</em></div><p><b>Offers:</b> ${m.offer}</p><p><b>Looking for:</b> ${m.seek}</p><div class="member-actions"><button class="wa" onclick="toast('Opening WhatsApp (prototype)')">WhatsApp</button><button onclick="toast('Calling (prototype)')">Call</button><button onclick="toast('Opening email (prototype)')">Email</button></div></div></article>`;
+  return `<article class="member"><div class="avatar">${initials(m.name)}</div><div class="member-body"><strong>${m.name}</strong><span>${m.company}</span><div class="tags"><em>${m.profession}</em><em>${m.lo}</em></div><p><b>Offers:</b> ${m.offer}</p><p><b>Looking for:</b> ${m.seek}</p><div class="member-actions"><button class="wa" onclick="toast('Opening WhatsApp (prototype)')">${ic('chat')}WhatsApp</button><button onclick="toast('Calling (prototype)')">${ic('phone')}Call</button><button onclick="toast('Opening email (prototype)')">${ic('mail')}Email</button></div></div></article>`;
 }
 
 // Directory: industry grid → professions in that industry → members. Region filter applies at every level.
@@ -316,19 +338,19 @@ function dirResults(){
     return `<div class="result-head">Choose an industry</div><div class="accordion">${industries.map(([n,i,profs],k)=>{
       if(filtered && !countWhere(m=>m.industry===n)) return '';
       const open = state.industry===k;
-      return `<div class="acc ${open?'open':''}"><button class="acc-head" onclick="toggleIndustry(${k})" aria-expanded="${open}"><i>${i}</i><span><b>${n}</b><small>${plural(countWhere(m=>m.industry===n))}</small></span><em>⌄</em></button>${open?`<div class="acc-body">${[...profs].sort((a,b)=>a.localeCompare(b)).map(p=>`<button class="acc-item" onclick="pickProfession('${p}')"><span>${p}</span><small>${countWhere(m=>m.profession===p)}</small><em>›</em></button>`).join('')}</div>`:''}</div>`;
+      return `<div class="acc ${open?'open':''}"><button class="acc-head" onclick="toggleIndustry(${k})" aria-expanded="${open}"><i>${ic(INDUSTRY_IC[n])}</i><span><b>${n}</b><small>${plural(countWhere(m=>m.industry===n))}</small></span>${ic('chevdown','acc-chev')}</button>${open?`<div class="acc-body">${[...profs].sort((a,b)=>a.localeCompare(b)).map(p=>`<button class="acc-item" onclick="pickProfession('${p}')"><span>${p}</span><small>${countWhere(m=>m.profession===p)}</small>${ic('chevron','chev')}</button>`).join('')}</div>`:''}</div>`;
     }).join('')}</div>`;
   }
   const ind = industries[state.industry][0];
-  const crumbs = `<div class="crumbs"><button onclick="state.industry=null;pickProfession(null)">All industries</button><i>›</i><button onclick="pickProfession(null)">${ind}</button><i>›</i><b>${state.profession}</b></div>`;
+  const crumbs = `<div class="dir-back"><button onclick="pickProfession(null)">${ic('back')}${ind}</button><h2>${state.profession}</h2></div>`;
   const list = members.filter(m=>inRegion(m)&&m.profession===state.profession);
   return `${crumbs}<div class="result-head">${plural(list.length)}</div>${list.map(memberCard).join('')||'<div class="empty">No members in this region yet. Try "All regions".</div>'}`;
 }
 
 function directory(){
   return `<section class="screen"><div class="page-top"></div>
-    <div class="directory-search search">⌕<input placeholder="Search name, company or service…" value="${(state.q||'').replace(/"/g,'&quot;')}" oninput="state.q=this.value;document.querySelector('#dir-results').innerHTML=dirResults()"></div>
-    <div class="chips small"><button class="chip lo-chip ${state.myLO?'on':''}" onclick="state.myLO=!state.myLO;render(true)">★ My LO</button>${regions.map((r,k)=>`<button class="chip ${!state.myLO&&state.region===k?'on':''}" onclick="state.myLO=false;state.region=${k};render(true)">${r==='All'?'All regions':r}</button>`).join('')}</div>
+    <label class="directory-search search">${ic('search')}<input placeholder="Search name, company or service…" value="${(state.q||'').replace(/"/g,'&quot;')}" oninput="state.q=this.value;document.querySelector('#dir-results').innerHTML=dirResults()"></label>
+    <div class="chips small"><button class="chip lo-chip ${state.myLO?'on':''}" onclick="state.myLO=!state.myLO;render(true)">${ic('pin')}My LO</button>${regions.map((r,k)=>`<button class="chip ${!state.myLO&&state.region===k?'on':''}" onclick="state.myLO=false;state.region=${k};render(true)">${r==='All'?'All regions':r}</button>`).join('')}</div>
     <div id="dir-results">${dirResults()}</div>
   </section>`;
 }
