@@ -177,12 +177,15 @@ function eventGroups(list){
 }
 
 function eventsPage(){
-  const list = events.filter(e=>(state.tab==='All'||e.cat===state.tab)&&(!state.myOnly||isReg(e))&&timeFilters[state.time](e));
+  // All Events never shows past events, so it only offers forward-looking ranges; My Events also has Past and All Time
+  const timeOptions = state.myOnly ? Object.keys(timeFilters) : ['Upcoming','This Month','Next 3 Months'];
+  if(!timeOptions.includes(state.time)) state.time = 'Upcoming';
+  const list = events.filter(e=>(state.tab==='All'||e.cat===state.tab)&&(state.myOnly?isReg(e):!isPast(e))&&timeFilters[state.time](e));
   return `<section class="screen"><div class="page-top"></div>
     <div class="search-row"><label class="search">⌕<input placeholder="Search events…" oninput="liveSearch(this.value,'.event-card')"></label><button class="filter-button" onclick="openSheet('filter')" aria-label="Filter">☷</button></div>
     <div class="segment"><button class="${state.myOnly?'':'on'}" onclick="setEventView(false)">All Events</button><button class="${state.myOnly?'on':''}" onclick="setEventView(true)">My Events (${state.registered.size})</button></div>
     <div class="tabs">${['All','Program','Skill Development','Event','Project'].map(x=>`<button class="tab ${state.tab===x?'active':''}" onclick="state.tab='${x}';render(true)">${x}</button>`).join('')}</div>
-    <div class="chips small time-chips"><span class="chips-label">◷ When</span>${Object.keys(timeFilters).map(k=>`<button class="chip ${state.time===k?'on':''}" onclick="state.time='${k}';render(true)">${k}</button>`).join('')}</div>
+    <div class="chips small time-chips">${timeOptions.map(k=>`<button class="chip ${state.time===k?'on':''}" onclick="state.time='${k}';render(true)">${k}</button>`).join('')}</div>
     ${list.length?eventGroups(list):`<div class="empty">No events for this time range${state.myOnly?' in My Events':''}.</div>`}
   </section>`;
 }
