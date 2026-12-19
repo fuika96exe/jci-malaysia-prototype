@@ -147,3 +147,11 @@ button { border:0; cursor:pointer; }
 .bar-btn{margin-left:auto;background:#1855d8;color:#fff;font-weight:750;border-radius:12px;padding:13px 22px;font-size:16px;white-space:nowrap}
 .bar-btn.ghost{background:#fff;color:var(--blue);border:1.5px solid var(--blue)}
 @media (min-width:700px){.action-bar{border-radius:0 0 22px 22px}}
+
+/* ---------- v3.0 registered events stand out ---------- */
+.event-card{position:relative}
+.reg-card{background:#e3f2fc;border:1.5px solid #7cc1ea;box-shadow:0 4px 16px #087fc522}
+.reg-badge{position:absolute;top:-1px;right:-1px;background:var(--blue);color:#fff;font-size:11px;font-weight:800;padding:5px 10px;border-radius:0 14px 0 12px;letter-spacing:.2px}
+.price.going{color:#0a7f74}
+.group-title{padding:18px 20px 0;font-size:13px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:var(--muted)}
+.group-title.reg{color:var(--blue)}

@@ -100,7 +100,8 @@ const initials = n => n.replace(/^Dr\.\s*/,'').split(' ').map(w=>w[0]).slice(0,2
 const isReg = e => state.registered.has(e.id);
 
 function eventCard(e){
-  return `<article class="event-card" onclick="openEvent(${e.id})"><div class="poster cover-${e.cover}">${e.short}</div><div class="event-info"><span class="pill">${e.scope}</span>${isReg(e)?'<span class="pill reg">Registered</span>':''}<h3>${e.title}</h3><div class="meta">▣ ${e.date}<br>⌖ ${e.place}</div><div class="price">${e.price}</div></div></article>`;
+  const reg = isReg(e), t = reg ? e.tickets[state.myTicket[e.id] ?? 0] : null;
+  return `<article class="event-card ${reg?'reg-card':''}" onclick="openEvent(${e.id})">${reg?'<span class="reg-badge">✓ Registered</span>':''}<div class="poster cover-${e.cover}">${e.short}</div><div class="event-info"><span class="pill">${e.scope}</span><h3>${e.title}</h3><div class="meta">▣ ${e.date}<br>⌖ ${e.place}</div>${reg?`<div class="price going">${t[0]} ticket · ${t[1]}</div>`:`<div class="price">${e.price}</div>`}</div></article>`;
 }
 
 // ---------- Pages ----------
@@ -119,13 +120,20 @@ function home(){
   </section>`;
 }
 
+// Registered events always come first, under their own heading, then everything else
+function eventGroups(list){
+  const mine = list.filter(isReg), rest = list.filter(e=>!isReg(e));
+  if(!mine.length || !rest.length) return list.map(eventCard).join('');
+  return `<div class="group-title reg">✓ Registered (${mine.length})</div>${mine.map(eventCard).join('')}<div class="group-title">Upcoming Events</div>${rest.map(eventCard).join('')}`;
+}
+
 function eventsPage(){
   const list = events.filter(e=>(state.tab==='All'||e.cat===state.tab)&&(!state.myOnly||isReg(e)));
   return `<section class="screen"><div class="page-top"></div>
     <div class="search-row"><label class="search">⌕<input placeholder="Search events…" oninput="liveSearch(this.value,'.event-card')"></label><button class="filter-button" onclick="openSheet('filter')" aria-label="Filter">☷</button></div>
     <div class="segment"><button class="${state.myOnly?'':'on'}" onclick="state.myOnly=false;render(true)">All Events</button><button class="${state.myOnly?'on':''}" onclick="state.myOnly=true;render(true)">My Events (${state.registered.size})</button></div>
     <div class="tabs">${['All','Program','Skill Development','Event','Project'].map(x=>`<button class="tab ${state.tab===x?'active':''}" onclick="state.tab='${x}';render(true)">${x}</button>`).join('')}</div>
-    ${list.length?list.map(eventCard).join(''):`<div class="empty">${state.myOnly?'You have not registered for any events in this category yet.':'No events in this category yet.'}</div>`}
+    ${list.length?eventGroups(list):`<div class="empty">${state.myOnly?'You have not registered for any events in this category yet.':'No events in this category yet.'}</div>`}
   </section>`;
 }
 
