@@ -142,9 +142,27 @@ const members = [
 const products = [['2027 Rise as One T-Shirt','RM58.00','JCIM TEE'],["JCI Leader's Jacket",'RM139.00','JCI JACKET'],['JCIM Batik','RM155.00','BATIK'],['JCI Collar Pin','RM16.00','JCI PIN']];
 
 // ---------- Shared pieces ----------
-const tabs = [['home','⌂','Home'],['events','▦','Events'],['directory','⌕','Directory'],['more','☰','More']];
+// Line icons (Lucide-style, drawn with the current text colour)
+const ICONS = {
+  home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  calendar:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+  menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
+  pin:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  book:'<path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/>',
+  file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/>',
+  image:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',
+  cap:'<path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>',
+  award:'<circle cx="12" cy="8" r="6"/><path d="M15.5 13.5 17 22l-5-3-5 3 1.5-8.5"/>',
+  crown:'<path d="M2 19h20M4 19 3 8l5 4 4-7 4 7 5-4-1 11"/>',
+  qr:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM21 14v.01M14 21h.01M17 21h4v-4"/>',
+  chevron:'<path d="m9 18 6-6-6-6"/>'
+};
+const ic = (name, cls='') => `<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
+const tabs = [['home','home','Home'],['events','calendar','Events'],['directory','users','Directory'],['more','menu','More']];
 const navOwner = { detail:'events', shop:'more', cart:'more', profile:'more', notifications:'home' };
-const nav = () => `<nav class="nav">${tabs.map(([p,i,l])=>`<button class="${(navOwner[state.page]||state.page)===p?'selected':''}" onclick="go('${p}')" aria-label="${l}">${i}<small>${l}</small></button>`).join('')}</nav>`;
+const nav = () => `<nav class="nav">${tabs.map(([p,i,l])=>`<button class="${(navOwner[state.page]||state.page)===p?'selected':''}" onclick="go('${p}')" aria-label="${l}">${ic(i)}<small>${l}</small></button>`).join('')}</nav>`;
 const header = (title, back, extra='') => `<header class="top">${back?`<button class="back" onclick="go('${back}')" aria-label="Back">‹</button>`:'<span></span>'}<h1>${title}</h1>${extra||'<span></span>'}</header>`;
 const initials = n => n.replace(/^Dr\.\s*/,'').split(' ').map(w=>w[0]).slice(0,2).join('');
 const isReg = e => state.registered.has(e.id);
@@ -158,26 +176,44 @@ function eventCard(e){
   const foot = reg
     ? `<span class="ticket-name">${past?'✓ Attended':'✓ Going'} · ${t[0]}</span>`
     : `${past?'<span class="ticket-name">Ended</span>':e.spots<=20?`<span class="spots">Only ${e.spots} spots left</span>`:'<span></span>'}<b class="card-price">${e.price}</b>`;
-  return `<article class="event-card ${cls}" onclick="openEvent(${e.id})"><div class="poster cover-${e.cover}">${e.short}</div><div class="event-info"><h3>${e.title}</h3><div class="meta">▣ ${e.date}<br>⌖ ${e.place}</div><div class="card-foot">${foot}</div></div></article>`;
+  return `<article class="event-card ${cls}" onclick="openEvent(${e.id})"><div class="poster cover-${e.cover}">${e.short}</div><div class="event-info"><h3>${e.title}</h3><div class="meta"><span>${ic('calendar')}${e.date}</span><span>${ic('pin')}${e.place}</span></div><div class="card-foot">${foot}</div></div></article>`;
 }
 
 // ---------- Pages ----------
 function home(){
   const featured = events.filter(e=>e.featured&&!isPast(e));
   const next = events.filter(e=>isReg(e)&&!isPast(e)).sort(byDate)[0];
-  // Non-featured first so this list doesn't just repeat the carousel above
-  const open = events.filter(e=>!isReg(e)&&!isPast(e)).sort(byDate).sort((a,b)=>(a.featured?1:0)-(b.featured?1:0)).slice(0,3);
   const unread = state.readNotes ? 0 : notes().length;
-  return `<section class="screen">
-    <div class="home-top"><div class="brand">JCI <span class="shield">◈</span></div><button class="icon-btn bell" onclick="go('notifications')" aria-label="Notifications">🔔${unread?`<b>${unread}</b>`:''}</button></div>
-    <div class="row-title"><h2>Featured Events</h2></div>
-    <div class="featured">${featured.map(e=>`<article class="feature-card cover-${e.cover}" onclick="openEvent(${e.id})"><h2>${e.title}</h2><p>${e.date}<br>⌖ ${e.place}</p><button class="feature-cta ${isReg(e)?'done':''}" onclick="event.stopPropagation();${isReg(e)?`openEvent(${e.id})`:`openRegister(${e.id})`}">${isReg(e)?'Going ✓':'Register Now'}</button></article>`).join('')}</div>
-    ${next?`<div class="next-event" onclick="openEvent(${next.id})"><span>Your next event · <i class="countdown">${inDays(daysUntil(next))}</i></span><b>${next.title}</b><small>${next.date} · ${next.place}</small><div class="next-actions"><button onclick="event.stopPropagation();openSheet('id')">Check-in Code</button><button class="ghost" onclick="event.stopPropagation();addToCalendar(${next.id})">Add to Calendar</button></div></div>`:''}
-    <div class="row-title"><h2>Published Events</h2><button onclick="go('events')">View All</button></div>
-    ${open.map(eventCard).join('')}
-    <button class="see-all" onclick="go('events')">See all events →</button>
+  return `<section class="screen home-screen">
+    <div class="home-hero" role="img" aria-label="JCI Malaysia · Together we create lasting change">
+      <button class="hero-bell" onclick="go('notifications')" aria-label="Notifications">${unread?`<b>${unread}</b>`:''}</button>
+      <button class="hero-avatar" onclick="go('more')" aria-label="My profile">VC</button>
+    </div>
+    <div class="home-sheet">
+      ${next?`<div class="next-event" onclick="openEvent(${next.id})">
+        <div class="next-head"><span>Your next event</span><i class="countdown">${inDays(daysUntil(next))}</i></div>
+        <b>${next.title}</b>
+        <small>${ic('calendar')}${next.date}</small><small>${ic('pin')}${next.place}</small>
+        <div class="next-actions"><button onclick="event.stopPropagation();openSheet('id')">${ic('qr')}Check-in Code</button><button class="ghost" onclick="event.stopPropagation();addToCalendar(${next.id})">${ic('calendar')}Add to Calendar</button></div>
+      </div>`:''}
+      <div class="row-title"><h2>Featured Events</h2><button onclick="go('events')">See All</button></div>
+      <div class="featured">${featured.map(e=>`<article class="feature-card cover-${e.cover}" onclick="openEvent(${e.id})"><h2>${e.title}</h2><p>${e.date}<br>${e.place}</p><button class="feature-cta ${isReg(e)?'done':''}" onclick="event.stopPropagation();${isReg(e)?`openEvent(${e.id})`:`openRegister(${e.id})`}">${isReg(e)?'Going ✓':'Register Now'}</button></article>`).join('')}</div>
+      <div class="row-title"><h2>Announcements</h2><button onclick="toast('All announcements (prototype)')">See All</button></div>
+      <button class="ann-banner" onclick="toast('Award details (prototype)')"><img src="img/award-banner.jpg" alt="JCI Malaysia Sustainable Development Award"></button>
+      <div class="ann-list">${announcements.map(([lvl,date,title,sub])=>`<button class="ann" onclick="toast('Announcement (prototype)')"><span class="lvl lvl-${lvl.toLowerCase()}">${lvl}</span><span class="ann-body"><b>${title}</b><small>${sub} · ${date}</small></span>${ic('chevron','chev')}</button>`).join('')}</div>
+      <div class="row-title"><h2>Member Resources</h2></div>
+      <div class="quick-grid">${resources.map(([i,label,soon])=>`<button class="quick" onclick="toast('${label} ${soon?'— coming soon':'(prototype)'}')"><span class="quick-ic">${ic(i)}</span><span>${label}</span>${soon?'<em>Soon</em>':''}</button>`).join('')}</div>
+    </div>
   </section>`;
 }
+// Announcements from National, Area and the member's LO (sample text)
+const announcements = [
+  ['National','15 Dec','2027 membership renewal is now open','Renew before 31 Jan to keep member rates'],
+  ['Area','12 Dec','2027 Area Convention host announced','Area Sabah & Sarawak · Miri, Aug 2027'],
+  ['LO','18 Dec','December GMM moved to the Secretariat',`${MY_LO} · 30 Dec, 7:30 PM`]
+];
+// Member Resources tiles (same look as the original app's Quick Access)
+const resources = [['book','Member Handbook'],['file','Forms & Templates'],['image','Brand Kit'],['cap','Trainings'],['award','Awards'],['crown','Find Leaders',true]];
 // The member's own LO, shown at the bottom of Home
 const loInfo = {
   president: 'Jonathan Ting',
