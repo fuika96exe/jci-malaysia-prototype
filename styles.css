@@ -416,3 +416,7 @@ body,button,input,select,textarea{font-family:Roboto,-apple-system,BlinkMacSyste
 .home-hero{aspect-ratio:828/493;background-color:#1d4f80}
 .home-sheet{margin-top:-8px;padding-top:12px}
 .hero-bell{top:6px}
+
+/* v5.7 — straight edge under the hero (no rounded sheet) */
+.home-sheet{margin-top:0;border-radius:0;padding-top:12px}
+.accordion{margin-top:12px}

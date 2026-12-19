@@ -11,7 +11,7 @@ const MY_LO = 'JCI Kuching';
 const events = [
   { id:0, title:'2027 TOYM Awards Night', short:'TOYM<br>2027', cover:'toym', cat:'Project', scope:'National', date:'18 Sep 2027 · 7:00 PM', place:'Kuala Lumpur', price:'From RM238', organizer:'JCI Malaysia', open:'Member, Alumni, Public', featured:true,
     about:'The Ten Outstanding Young Malaysians awards night, celebrating young people creating lasting change.', tickets:[['Super Early Bird','RM238'],['Normal','RM288']] },
-  { id:1, title:'JCIM Inspire 2.0', short:'INSPIRE<br>2.0', cover:'inspire', cat:'Skill Development', scope:'Area', date:'23 Jan 2027 · 10:30 AM', place:'JCI Kuching Secretariat', price:'RM10', organizer:'JCI Area Sabah & Sarawak', open:'Member, Alumni', featured:true,
+  { id:1, title:'JCIM Inspire 2.0', short:'INSPIRE<br>2.0', cover:'inspire', cat:'Skill Development', scope:'Area', date:'23 Jan 2027 · 10:30 AM', place:'JCI Kuching Secretariat', price:'RM10', organizer:'JCI Area Sarawak', open:'Member, Alumni', featured:true,
     about:'A half-day leadership and personal growth session with guest trainers.', tickets:[['Member','RM10'],['Non-member','RM20']] },
   { id:2, title:'GMM + ASC Celebration', short:'GMM<br>+ ASC', cover:'gmm', cat:'Event', scope:'Local', date:'6 Feb 2027 · 7:30 PM', place:'Mount Austin, Johor', price:'RM30 – RM40', organizer:'JCI Johor Bahru Entrepreneur', open:'Member, Alumni',
     about:'General members meeting followed by the annual celebration dinner.', tickets:[['Member','RM30'],['Guest','RM40']] },
@@ -28,7 +28,7 @@ const events = [
     about:'A 5 km community run raising funds for local children\'s homes.', tickets:[['Runner','RM35']] },
   { id:8, title:'Effective Leadership Training', short:'LEAD<br>TRAIN', cover:'speak', cat:'Skill Development', scope:'Local', date:'21 Nov 2026 · 9:00 AM', place:'JCI Kuching Secretariat', price:'RM20', organizer:'JCI Kuching', open:'Member, Alumni',
     about:'One-day leadership training by certified JCI trainers.', tickets:[['Member','RM20']] },
-  { id:9, title:'Area Convention 2026', short:'AREA<br>CON', cover:'inspire', cat:'Event', scope:'Area', date:'15 Aug 2026 · 9:00 AM', place:'Miri', price:'RM120', organizer:'JCI Area Sabah & Sarawak', open:'Member, Alumni',
+  { id:9, title:'Area Convention 2026', short:'AREA<br>CON', cover:'inspire', cat:'Event', scope:'Area', date:'15 Aug 2026 · 9:00 AM', place:'Miri', price:'RM120', organizer:'JCI Area Sarawak', open:'Member, Alumni',
     about:'Annual area convention with trainings, awards and the area general assembly.', tickets:[['Delegate','RM120']] },
   { id:10, title:'National Convention 2026', short:'NATCON<br>2026', cover:'toym', cat:'Event', scope:'National', date:'6 Jun 2026 · 9:00 AM', place:'Kuala Lumpur', price:'RM280', organizer:'JCI Malaysia', open:'Member, Alumni',
     about:'The yearly national convention of JCI Malaysia.', tickets:[['Delegate','RM280']] },
@@ -37,7 +37,7 @@ const events = [
     about:'Lantern walk and mooncake tasting with members, families and friends.', tickets:[['RSVP','Free']] },
   { id:12, title:'Beach Clean-Up Day', short:'BEACH<br>CLEAN', cover:'hike', cat:'Project', scope:'Local', date:'19 Sep 2026 · 7:30 AM', place:'Damai Beach, Santubong', price:'Free (RSVP)', organizer:'JCI Kuching', open:'Member, Alumni, Public',
     about:'Community project clearing litter along Damai Beach with local schools.', tickets:[['Volunteer','Free']] },
-  { id:13, title:'Personal Branding Workshop', short:'BRAND<br>YOU', cover:'speak', cat:'Skill Development', scope:'Area', date:'29 Aug 2026 · 9:30 AM', place:'JCI Kuching Secretariat', price:'RM30', organizer:'JCI Area Sabah & Sarawak', open:'Member, Alumni',
+  { id:13, title:'Personal Branding Workshop', short:'BRAND<br>YOU', cover:'speak', cat:'Skill Development', scope:'Area', date:'29 Aug 2026 · 9:30 AM', place:'JCI Kuching Secretariat', price:'RM30', organizer:'JCI Area Sarawak', open:'Member, Alumni',
     about:'Build your LinkedIn profile, pitch and online presence in one morning.', tickets:[['Member','RM30']] },
   { id:14, title:'Members Badminton Friendly', short:'BADMIN<br>TON', cover:'biz', cat:'Program', scope:'Local', date:'25 Jul 2026 · 3:00 PM', place:'Stadium Perpaduan, Kuching', price:'RM15', organizer:'JCI Kuching', open:'Member, Alumni',
     about:'Friendly doubles games and refreshments for members and alumni.', tickets:[['Player','RM15']] },
@@ -94,50 +94,50 @@ const industries = [
 // Industries A–Z, with "Others" always last (same rule as professions)
 industries.sort((a,b)=>a[0]==='Others'?1:b[0]==='Others'?-1:a[0].localeCompare(b[0]));
 const industryOf = p => industries.find(i=>i[2].includes(p))[0];
-const regions = ['All','Central','Southern','Northern','East Coast','Sabah & Sarawak'];
+const regions = ['All','Central','South','North','Sarawak','Sabah'];
 const members = [
   ['Desmond Lim','Massiv Advisory Sdn Bhd','Accounting & Audit','JCI Kuala Lumpur','Central','Audit, tax & company secretarial','Startups needing compliance help'],
-  ['Grace Ling','GL Tax Consultancy','Accounting & Audit','JCI Kuching','Sabah & Sarawak','Bookkeeping & tax filing for SMEs','New business owners'],
+  ['Grace Ling','GL Tax Consultancy','Accounting & Audit','JCI Kuching','Sarawak','Bookkeeping & tax filing for SMEs','New business owners'],
   ['Aisyah Rahman','Rahman Legal Chambers','Legal','JCI Shah Alam','Central','Contracts & SME legal advice','Property developers'],
-  ['Daniel Wong','Wong & Partners','Legal','JCI Kuching','Sabah & Sarawak','Conveyancing & company law','Real estate agents'],
-  ['Hannah Yap','Northstar Consulting','Business Consulting','JCI Penang','Northern','Business plans & grant applications','Founders seeking funding'],
-  ['Ng Aik Sunn','Sunn Capital','Banking & Loans','JCI Johor Bahru','Southern','SME loans & financing','Retail franchise owners'],
-  ['Priya Nair','Nair Insurance Agency','Insurance','JCI Penang','Northern','Group & business insurance','Companies with 20+ staff'],
-  ['Eric Lau','Lau Wealth Planning','Financial Planning','JCI Kuching','Sabah & Sarawak','Retirement & investment planning','Young professionals'],
+  ['Daniel Wong','Wong & Partners','Legal','JCI Kuching','Sarawak','Conveyancing & company law','Real estate agents'],
+  ['Hannah Yap','Northstar Consulting','Business Consulting','JCI Penang','North','Business plans & grant applications','Founders seeking funding'],
+  ['Ng Aik Sunn','Sunn Capital','Banking & Loans','JCI Johor Bahru','South','SME loans & financing','Retail franchise owners'],
+  ['Priya Nair','Nair Insurance Agency','Insurance','JCI Penang','North','Group & business insurance','Companies with 20+ staff'],
+  ['Eric Lau','Lau Wealth Planning','Financial Planning','JCI Kuching','Sarawak','Retirement & investment planning','Young professionals'],
   ['Jason Tan','Pixelbay Studio','Branding & Design','JCI Petaling Jaya','Central','Logos, branding & packaging','F&B and retail brands'],
-  ['Ivan Chin','Frame & Co','Video & Photography','JCI Kota Kinabalu','Sabah & Sarawak','Corporate video & event photography','Event organisers'],
-  ['Farah Idris','Kitaco PR','PR & Events','JCI Kota Kinabalu','Sabah & Sarawak','Event PR & media relations','Brands launching products'],
-  ['Lim Chin Kiang','LCK Home Living','Furniture & Home','JCI Muar','Southern','Furniture & home décor','Interior designers'],
-  ['Wong Mei Ling','Bloom Florist','Gifts & Florist','JCI Ipoh','Northern','Corporate gifts & flowers','Hotels & event venues'],
-  ['Alicia Tiong','Tiong Batik House','Fashion','JCI Kuching','Sabah & Sarawak','Batik & corporate uniforms','Companies & associations'],
-  ['Hafiz Kamal','Kamal Realty','Real Estate Agency','JCI Kuantan','East Coast','Commercial property agency','Investors & SMEs expanding'],
-  ['Sarah Chong','SC Interior Design','Interior Design','JCI Kuching','Sabah & Sarawak','Office & retail fit-outs','Property owners'],
+  ['Ivan Chin','Frame & Co','Video & Photography','JCI Kota Kinabalu','Sabah','Corporate video & event photography','Event organisers'],
+  ['Farah Idris','Kitaco PR','PR & Events','JCI Kota Kinabalu','Sabah','Event PR & media relations','Brands launching products'],
+  ['Lim Chin Kiang','LCK Home Living','Furniture & Home','JCI Muar','South','Furniture & home décor','Interior designers'],
+  ['Wong Mei Ling','Bloom Florist','Gifts & Florist','JCI Ipoh','North','Corporate gifts & flowers','Hotels & event venues'],
+  ['Alicia Tiong','Tiong Batik House','Fashion','JCI Kuching','Sarawak','Batik & corporate uniforms','Companies & associations'],
+  ['Hafiz Kamal','Kamal Realty','Real Estate Agency','JCI Kuantan','Central','Commercial property agency','Investors & SMEs expanding'],
+  ['Sarah Chong','SC Interior Design','Interior Design','JCI Kuching','Sarawak','Office & retail fit-outs','Property owners'],
   ['Kenneth Ho','Ho Builders','Construction','JCI Seremban','Central','Renovation & small builds','Architects & developers'],
-  ['Vincent Chai','Kopi Kita Café','Café & Catering','JCI Kuching','Sabah & Sarawak','Catering for events up to 300 pax','Event organisers & offices'],
-  ['Amir Zulkifli','Dapur Amir','Food Manufacturing','JCI Kota Bharu','East Coast','Halal frozen food supply','Retailers & distributors'],
-  ['Melissa Goh','Laksa Lane','Restaurants','JCI Kuching','Sabah & Sarawak','Private dining & group bookings','Corporate event planners'],
+  ['Vincent Chai','Kopi Kita Café','Café & Catering','JCI Kuching','Sarawak','Catering for events up to 300 pax','Event organisers & offices'],
+  ['Amir Zulkifli','Dapur Amir','Food Manufacturing','JCI Kota Bharu','North','Halal frozen food supply','Retailers & distributors'],
+  ['Melissa Goh','Laksa Lane','Restaurants','JCI Kuching','Sarawak','Private dining & group bookings','Corporate event planners'],
   ['Michelle Teo','CloudNest Solutions','Software & Apps','JCI Kuala Lumpur','Central','Websites, apps & cloud setup','Traditional SMEs going digital'],
-  ['Kelvin Ooi','Tct Motor','IoT & Hardware','JCI Penang','Northern','Fleet GPS & IoT tracking','Logistics companies'],
-  ['Ryan Sim','SimTech IT','IT Services','JCI Melaka','Southern','Office IT support & networking','Growing offices'],
+  ['Kelvin Ooi','Tct Motor','IoT & Hardware','JCI Penang','North','Fleet GPS & IoT tracking','Logistics companies'],
+  ['Ryan Sim','SimTech IT','IT Services','JCI Melaka','South','Office IT support & networking','Growing offices'],
   ['Dr. Ravi Kumar','Kumar Family Clinic','Clinics','JCI Seremban','Central','Corporate health screening','HR managers'],
-  ['Nurul Huda','Sun Protection Sdn Bhd','Health Products','JCI Melaka','Southern','Skincare & sun-care products','Pharmacies & retailers'],
-  ['Joanne Kho','FitLab Studio','Fitness & Wellness','JCI Kuching','Sabah & Sarawak','Corporate wellness programmes','HR & team leaders'],
-  ['Felicia Ngu','BrightMinds Learning','Tuition & Enrichment','JCI Kuching','Sabah & Sarawak','STEM & language enrichment classes','Schools & parent groups'],
+  ['Nurul Huda','Sun Protection Sdn Bhd','Health Products','JCI Melaka','South','Skincare & sun-care products','Pharmacies & retailers'],
+  ['Joanne Kho','FitLab Studio','Fitness & Wellness','JCI Kuching','Sarawak','Corporate wellness programmes','HR & team leaders'],
+  ['Felicia Ngu','BrightMinds Learning','Tuition & Enrichment','JCI Kuching','Sarawak','STEM & language enrichment classes','Schools & parent groups'],
   ['Azman Hamid','LeadUp Training','Training & Coaching','JCI Kuala Lumpur','Central','Leadership & sales training (HRDF)','HR & training managers'],
-  ['Cheryl Lee','Little Sprouts Kindergarten','Schools & Childcare','JCI Ipoh','Northern','Preschool & after-school care','Working parents & employers'],
-  ['Marcus Teh','Swift Runner Express','Courier & Delivery','JCI Johor Bahru','Southern','Same-day delivery within the city','Online sellers'],
-  ['Siti Aminah','Borneo Freight Services','Freight & Shipping','JCI Kuching','Sabah & Sarawak','Sea & air freight, customs clearance','Importers & exporters'],
-  ['Kevin Lau','GoVan Rental','Transport & Rental','JCI Penang','Northern','Van & bus rental for events','Event organisers'],
-  ['Tan Wei Ming','TWM Precision','Industrial Manufacturing','JCI Melaka','Southern','CNC machining & metal parts','Factories & engineers'],
+  ['Cheryl Lee','Little Sprouts Kindergarten','Schools & Childcare','JCI Ipoh','North','Preschool & after-school care','Working parents & employers'],
+  ['Marcus Teh','Swift Runner Express','Courier & Delivery','JCI Johor Bahru','South','Same-day delivery within the city','Online sellers'],
+  ['Siti Aminah','Borneo Freight Services','Freight & Shipping','JCI Kuching','Sarawak','Sea & air freight, customs clearance','Importers & exporters'],
+  ['Kevin Lau','GoVan Rental','Transport & Rental','JCI Penang','North','Van & bus rental for events','Event organisers'],
+  ['Tan Wei Ming','TWM Precision','Industrial Manufacturing','JCI Melaka','South','CNC machining & metal parts','Factories & engineers'],
   ['Rachel Ong','PrintPak Solutions','Packaging & Printing','JCI Petaling Jaya','Central','Custom boxes, labels & printing','F&B and retail brands'],
-  ['Lee Kah Hin','Circuitline Electronics','Electronics & Components','JCI Penang','Northern','PCB assembly & components','Hardware startups'],
-  ['Hamzah Yusof','Hijau Farms','Agriculture & Farming','JCI Kuantan','East Coast','Fresh vegetables & fruit supply','Restaurants & grocers'],
-  ['Nicole Chan','ReCycle Hub','Recycling & Waste','JCI Kota Kinabalu','Sabah & Sarawak','Office recycling & e-waste collection','Offices & malls'],
-  ['Jonathan Liew','SunPower Solar','Renewable Energy','JCI Kuching','Sabah & Sarawak','Rooftop solar installation','Factories & homeowners'],
+  ['Lee Kah Hin','Circuitline Electronics','Electronics & Components','JCI Penang','North','PCB assembly & components','Hardware startups'],
+  ['Hamzah Yusof','Hijau Farms','Agriculture & Farming','JCI Kuantan','Central','Fresh vegetables & fruit supply','Restaurants & grocers'],
+  ['Nicole Chan','ReCycle Hub','Recycling & Waste','JCI Kota Kinabalu','Sabah','Office recycling & e-waste collection','Offices & malls'],
+  ['Jonathan Liew','SunPower Solar','Renewable Energy','JCI Kuching','Sarawak','Rooftop solar installation','Factories & homeowners'],
   ['Aida Rosli','State Investment Centre (example)','Government Agencies','JCI Shah Alam','Central','Guidance on grants & licences','SMEs looking to expand'],
   ['Benjamin Yeo','Youth Care Association','NGOs & Associations','JCI Seremban','Central','Volunteers & community projects','Corporate CSR partners'],
-  ['Norazlina Ahmad','Community Service Centre (example)','Public Services','JCI Kota Bharu','East Coast','Community programmes & outreach','Event and venue partners'],
-  ['Victor Lim','VL Trading','Other Services','JCI Kuching','Sabah & Sarawak','General trading & sourcing','Suppliers & distributors']
+  ['Norazlina Ahmad','Community Service Centre (example)','Public Services','JCI Kota Bharu','North','Community programmes & outreach','Event and venue partners'],
+  ['Victor Lim','VL Trading','Other Services','JCI Kuching','Sarawak','General trading & sourcing','Suppliers & distributors']
 ].map(([name,company,profession,lo,region,offer,seek])=>({name,company,profession,industry:industryOf(profession),lo,region,offer,seek}));
 const products = [['2027 Rise as One T-Shirt','RM58.00','JCIM TEE'],["JCI Leader's Jacket",'RM139.00','JCI JACKET'],['JCIM Batik','RM155.00','BATIK'],['JCI Collar Pin','RM16.00','JCI PIN']];
 
@@ -218,7 +218,7 @@ function home(){
         <div class="next-head"><span>Your next event</span><i class="countdown">${inDays(daysUntil(next))}</i></div>
         <b>${next.title}</b>
         <small>${ic('calendar')}${next.date}</small><small>${ic('pin')}${next.place}</small>
-        <div class="next-actions"><button onclick="event.stopPropagation();openSheet('id')">${ic('qr')}Check-in Code</button><button class="ghost" onclick="event.stopPropagation();addToCalendar(${next.id})">${ic('calendar')}Add to Calendar</button></div>
+        <div class="next-actions"><button class="ghost" onclick="event.stopPropagation();addToCalendar(${next.id})">${ic('calendar')}Add to Calendar</button><button onclick="event.stopPropagation();openSheet('id')">${ic('qr')}Check-in Code</button></div>
       </div>`:''}
       <div class="row-title"><h2>Featured Events</h2><button onclick="go('events')">See All</button></div>
       <div class="featured">${featured.map(e=>`<article class="feature-card cover-${e.cover}" onclick="openEvent(${e.id})"><h2>${e.title}</h2><p>${e.date}<br>${e.place}</p><button class="feature-cta ${isReg(e)?'done':''}" onclick="event.stopPropagation();${isReg(e)?`openEvent(${e.id})`:`openRegister(${e.id})`}">${isReg(e)?'Going ✓':'Register Now'}</button></article>`).join('')}</div>
@@ -233,7 +233,7 @@ function home(){
 // Announcements from National, Area and the member's LO (sample text)
 const announcements = [
   ['National','15 Dec','2027 membership renewal is now open','Renew before 31 Jan to keep member rates'],
-  ['Area','12 Dec','2027 Area Convention host announced','Area Sabah & Sarawak · Miri, Aug 2027'],
+  ['Area','12 Dec','2027 Area Convention host announced','Area Sarawak · Miri, Aug 2027'],
   ['LO','18 Dec','December GMM moved to the Secretariat',`${MY_LO} · 30 Dec, 7:30 PM`]
 ];
 // Member Resources tiles (same look as the original app's Quick Access)
@@ -252,7 +252,7 @@ const notes = () => [
   ['✓', 'Registration confirmed: Public Speaking Workshop', 'Member ticket · RM25', 'openEvent(5)', '2 days ago'],
   ['📣', `${MY_LO}: December GMM moved to the Secretariat`, 'Same date and time · 7:30 PM, 30 Dec', "go('home')", '18 Dec'],
   ['◈', 'Your membership expires on 31 Dec 2026', 'Renew to keep member prices', "openSheet('renew')", '15 Dec'],
-  ['★', 'New event: JCIM Inspire 2.0 is open for registration', 'Area Sabah & Sarawak · 23 Jan 2027', 'openEvent(1)', '12 Dec']
+  ['★', 'New event: JCIM Inspire 2.0 is open for registration', 'Area Sarawak · 23 Jan 2027', 'openEvent(1)', '12 Dec']
 ].filter(n=>!(state.renewed && n[0]==='◈'));
 function notesPanel(){
   if(!state.notesOpen) return '';
@@ -347,7 +347,7 @@ function dirResults(){
     // Accordion: each industry is a row; tapping it opens its professions underneath
     // With My LO or a region picked, hide industries that have nobody in them
     const filtered = state.myLO || state.region!==0;
-    return `<div class="dir-title"><h2>Find Business Partners</h2><p>Browse members by industry, then by profession</p></div><div class="accordion">${industries.map(([n,i,profs],k)=>{
+    return `<div class="accordion">${industries.map(([n,i,profs],k)=>{
       if(filtered && !countWhere(m=>m.industry===n)) return '';
       const open = state.industry===k;
       return `<div class="acc ${open?'open':''}"><button class="acc-head" onclick="toggleIndustry(${k})" aria-expanded="${open}"><i style="--c:${IND_COLOR[n][0]};--bg:${IND_COLOR[n][1]}">${ic(INDUSTRY_IC[n])}</i><span><b>${n}</b><small>${plural(countWhere(m=>m.industry===n))}</small></span>${ic('chevdown','acc-chev')}</button>${open?`<div class="acc-body">${[...profs].sort((a,b)=>a.localeCompare(b)).map(p=>`<button class="acc-item" onclick="pickProfession('${p}')"><span>${p}</span><small>${countWhere(m=>m.profession===p)}</small>${ic('chevron','chev')}</button>`).join('')}</div>`:''}</div>`;
@@ -356,13 +356,13 @@ function dirResults(){
   const ind = industries[state.industry][0];
   const crumbs = `<div class="dir-back"><button onclick="pickProfession(null)">${ic('back')}${ind}</button><h2>${state.profession}</h2></div>`;
   const list = members.filter(m=>inRegion(m)&&m.profession===state.profession);
-  return `${crumbs}<div class="result-head">${plural(list.length)}</div>${list.map(memberCard).join('')||'<div class="empty">No members in this region yet. Try "All regions".</div>'}`;
+  return `${crumbs}<div class="result-head">${plural(list.length)}</div>${list.map(memberCard).join('')||'<div class="empty">No members in this area yet. Try "All Areas".</div>'}`;
 }
 
 function directory(){
   return `<section class="screen"><div class="page-top"></div>
     <label class="directory-search search">${ic('search')}<input placeholder="Search name, company or service…" value="${(state.q||'').replace(/"/g,'&quot;')}" oninput="state.q=this.value;document.querySelector('#dir-results').innerHTML=dirResults()"></label>
-    <div class="chips small"><button class="chip lo-chip ${state.myLO?'on':''}" onclick="state.myLO=!state.myLO;render(true)">${ic('pin')}My LO</button>${regions.map((r,k)=>`<button class="chip ${!state.myLO&&state.region===k?'on':''}" onclick="state.myLO=false;state.region=${k};render(true)">${r==='All'?'All regions':r}</button>`).join('')}</div>
+    <div class="chips small"><button class="chip lo-chip ${state.myLO?'on':''}" onclick="state.myLO=!state.myLO;render(true)">${ic('pin')}My LO</button>${regions.map((r,k)=>`<button class="chip ${!state.myLO&&state.region===k?'on':''}" onclick="state.myLO=false;state.region=${k};render(true)">${r==='All'?'All Areas':r}</button>`).join('')}</div>
     <div id="dir-results">${dirResults()}</div>
   </section>`;
 }
@@ -386,7 +386,7 @@ function more(){
     <div class="member-summary"><div class="settings-avatar">VC</div><div class="ms-text"><b>Vincent Chai</b><small>JCI Kuching · Member</small></div><button class="id-btn" onclick="openSheet('id')" aria-label="Show Digital ID">▣<small>Digital ID</small></button></div>
     <div class="more-section"><div class="more-heading"><h2>JCI Malaysia</h2></div>
       <button class="president-card" onclick="toast('National President message prototype')"><div class="leader-photo president-photo">NP</div><div><span>Power of ONE · National President</span><h3>National President's Message</h3><p class="preview">"This year we rise as one. Every LO, every member and every project adds up to lasting change in our communities…"</p><small class="read-more">Read full message ›</small></div></button>
-      <button class="president-card mt" onclick="toast('Area overview prototype')"><div class="leader-photo">AS</div><div><span>Your Area · Area Sabah &amp; Sarawak</span><h3>Area Overview</h3><p class="preview">Local organisations across the region working together on youth leadership, community projects and business networking…</p><small class="read-more">View area ›</small></div></button>
+      <button class="president-card mt" onclick="toast('Area overview prototype')"><div class="leader-photo">AS</div><div><span>Your Area · Area Sarawak</span><h3>Area Overview</h3><p class="preview">Local organisations across the region working together on youth leadership, community projects and business networking…</p><small class="read-more">View area ›</small></div></button>
     </div>
     <div class="more-section"><div class="more-heading"><h2>My JCI</h2></div><div class="explore-section">
       ${row("go('profile')",'◧','My Business Profile','How members find you in the Directory')}
@@ -448,7 +448,7 @@ function sheet(){
   if(!state.sheet) return '';
   let body = '';
   // Filter = event level only (category and time already have their own rows on the page)
-  if(state.sheet==='filter') body = `<h2>Event Level</h2><p class="sheet-note">Show events organised by</p>${[['Local','Your LO and other LOs'],['Area','Area Sabah & Sarawak and other areas'],['National','JCI Malaysia']].map(([x,s])=>`<label class="choice"><input type="checkbox" ${state.draftScopes.has(x)?'checked':''} onchange="this.checked?state.draftScopes.add('${x}'):state.draftScopes.delete('${x}')"> <span><b>${x}</b><small>${s}</small></span></label>`).join('')}<div class="sheet-actions"><button class="secondary" onclick="state.scopes.clear();closeSheet()">Clear</button><button class="primary" onclick="state.scopes=new Set(state.draftScopes);closeSheet()">Show events</button></div>`;
+  if(state.sheet==='filter') body = `<h2>Event Level</h2><p class="sheet-note">Show events organised by</p>${[['Local','Your LO and other LOs'],['Area','Area Sarawak and other areas'],['National','JCI Malaysia']].map(([x,s])=>`<label class="choice"><input type="checkbox" ${state.draftScopes.has(x)?'checked':''} onchange="this.checked?state.draftScopes.add('${x}'):state.draftScopes.delete('${x}')"> <span><b>${x}</b><small>${s}</small></span></label>`).join('')}<div class="sheet-actions"><button class="secondary" onclick="state.scopes.clear();closeSheet()">Clear</button><button class="primary" onclick="state.scopes=new Set(state.draftScopes);closeSheet()">Show events</button></div>`;
   if(state.sheet==='lo') body = `<h2>Contact ${loInfo.president}</h2><p class="sheet-note">LO President 2026 · ${MY_LO}</p>
     <button class="contact-row" onclick="toast('Opening WhatsApp (prototype)')"><i>✆</i><span><b>WhatsApp</b><small>Fastest reply</small></span><em>›</em></button>
     <button class="contact-row" onclick="toast('Opening email (prototype)')"><i>✉</i><span><b>Email</b><small>LO enquiries</small></span><em>›</em></button>`;
