@@ -168,19 +168,14 @@ function home(){
   // Non-featured first so this list doesn't just repeat the carousel above
   const open = events.filter(e=>!isReg(e)&&!isPast(e)).sort(byDate).sort((a,b)=>(a.featured?1:0)-(b.featured?1:0)).slice(0,3);
   const unread = state.readNotes ? 0 : notes().length;
-  const lo = loInfo;
   return `<section class="screen">
     <div class="home-top"><div class="brand">JCI <span class="shield">◈</span></div><button class="icon-btn bell" onclick="go('notifications')" aria-label="Notifications">🔔${unread?`<b>${unread}</b>`:''}</button></div>
     <div class="row-title"><h2>Featured Events</h2></div>
     <div class="featured">${featured.map(e=>`<article class="feature-card cover-${e.cover}" onclick="openEvent(${e.id})"><span class="pill">${e.scope}</span><h2>${e.title}</h2><p>${e.date}<br>⌖ ${e.place}</p><button class="feature-cta ${isReg(e)?'done':''}" onclick="event.stopPropagation();${isReg(e)?`openEvent(${e.id})`:`openRegister(${e.id})`}">${isReg(e)?'Going ✓':'Register Now'}</button></article>`).join('')}</div>
     ${next?`<div class="next-event" onclick="openEvent(${next.id})"><span>Your next event · <i class="countdown">${inDays(daysUntil(next))}</i></span><b>${next.title}</b><small>${next.date} · ${next.place}</small><div class="next-actions"><button onclick="event.stopPropagation();openSheet('id')">Check-in Code</button><button class="ghost" onclick="event.stopPropagation();addToCalendar(${next.id})">Add to Calendar</button></div></div>`:''}
-    <div class="row-title"><h2>Open for Registration</h2><button onclick="go('events')">View All</button></div>
+    <div class="row-title"><h2>Published Events</h2><button onclick="go('events')">View All</button></div>
     ${open.map(eventCard).join('')}
     <button class="see-all" onclick="go('events')">See all events →</button>
-    <div class="row-title lo-title"><h2>${MY_LO}</h2><small>Your LO</small></div>
-    <div class="lo-block">
-      <div class="pic-card lo-president"><div class="avatar">${initials(lo.president)}</div><div><b>${lo.president}</b><small>LO President 2026 · ${MY_LO}</small></div><button onclick="openSheet('lo')">Contact</button></div>
-    </div>
   </section>`;
 }
 // The member's own LO, shown at the bottom of Home
@@ -318,7 +313,7 @@ function idSheet(){
 function more(){
   const row = (fn,i,t,s='',end='<em>›</em>') => `<button class="more-row" onclick="${fn}"><i>${i}</i><span><b>${t}</b>${s?`<small>${s}</small>`:''}</span>${end}</button>`;
   return `<section class="screen more-page"><div class="page-top"></div>
-    <div class="member-summary"><div class="settings-avatar">VC</div><div><b>Vincent Chai</b><span>vincentcwx2024@gmail.com</span><small>JCI Kuching</small></div></div>
+    <div class="member-summary"><div class="settings-avatar">VC</div><div><b>Vincent Chai</b><span>vincentcwx2024@gmail.com</span><small>JCI Kuching</small></div><button class="id-btn" onclick="openSheet('id')" aria-label="Show Digital ID">▣<small>Digital ID</small></button></div>
     <div class="more-section"><div class="more-heading"><h2>JCI Malaysia</h2></div>
       <button class="president-card" onclick="toast('National President message prototype')"><div class="leader-photo president-photo">NP</div><div><span>Power of ONE · National President</span><h3>National President's Message</h3><p class="preview">"This year we rise as one. Every LO, every member and every project adds up to lasting change in our communities…"</p><small class="read-more">Read full message ›</small></div></button>
       <button class="president-card mt" onclick="toast('Area overview prototype')"><div class="leader-photo">AS</div><div><span>Your Area · Area Sabah &amp; Sarawak</span><h3>Area Overview</h3><p class="preview">Local organisations across the region working together on youth leadership, community projects and business networking…</p><small class="read-more">View area ›</small></div></button>
@@ -337,7 +332,6 @@ function more(){
       ${row("toast('Rate the App prototype')",'☆','Rate the App')}
       ${row("toast('Logout is disabled in this prototype')",'⇥','Logout','','')}
     </div></div>
-    <button class="id-fab" onclick="openSheet('id')" aria-label="Show Digital ID">▣<small>Digital ID</small></button>
   </section>`;
 }
 
