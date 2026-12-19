@@ -3,7 +3,7 @@ const state = {
   page: 'home', tab: 'All', myOnly: false, eventId: 0,
   industry: null, profession: null, region: 0, cart: 0, notifications: false,
   toast: '', sheet: null, ticket: 0, registered: new Set([2,5,6,7,8,9,11,12,13,14,15,16]), myTicket: {2:0,5:0,6:0,7:0,8:0,9:0,11:0,12:0,13:0,14:0,15:0,16:0}, time: 'All',
-  scopes: new Set(), draftScopes: new Set(), myLO: false, renewed: false, readNotes: false
+  scopes: new Set(), draftScopes: new Set(), myLO: false, renewed: true, readNotes: false
 };
 const MY_LO = 'JCI Kuching';
 
@@ -171,7 +171,6 @@ function home(){
   const lo = loInfo;
   return `<section class="screen">
     <div class="home-top"><div class="brand">JCI <span class="shield">◈</span></div><button class="icon-btn bell" onclick="go('notifications')" aria-label="Notifications">🔔${unread?`<b>${unread}</b>`:''}</button></div>
-    ${state.renewed?'':`<div class="renew-banner"><div><b>Membership expires 31 Dec 2026</b><small>Renew to keep member prices and your Digital ID</small></div><button onclick="openSheet('renew')">Renew</button></div>`}
     <div class="row-title"><h2>Featured Events</h2></div>
     <div class="featured">${featured.map(e=>`<article class="feature-card cover-${e.cover}" onclick="openEvent(${e.id})"><span class="pill">${e.scope}</span><h2>${e.title}</h2><p>${e.date}<br>⌖ ${e.place}</p><button class="feature-cta ${isReg(e)?'done':''}" onclick="event.stopPropagation();${isReg(e)?`openEvent(${e.id})`:`openRegister(${e.id})`}">${isReg(e)?'Going ✓':'Register Now'}</button></article>`).join('')}</div>
     ${next?`<div class="next-event" onclick="openEvent(${next.id})"><span>Your next event · <i class="countdown">${inDays(daysUntil(next))}</i></span><b>${next.title}</b><small>${next.date} · ${next.place}</small><div class="next-actions"><button onclick="event.stopPropagation();openSheet('id')">Check-in Code</button><button class="ghost" onclick="event.stopPropagation();addToCalendar(${next.id})">Add to Calendar</button></div></div>`:''}
@@ -180,7 +179,6 @@ function home(){
     <button class="see-all" onclick="go('events')">See all events →</button>
     <div class="row-title lo-title"><h2>${MY_LO}</h2><small>Your LO</small></div>
     <div class="lo-block">
-      ${lo.news.map(([d,t,s])=>`<div class="lo-news"><time>${d}</time><div><b>${t}</b><small>${s}</small></div></div>`).join('')}
       <div class="pic-card lo-president"><div class="avatar">${initials(lo.president)}</div><div><b>${lo.president}</b><small>LO President 2026 · ${MY_LO}</small></div><button onclick="openSheet('lo')">Contact</button></div>
     </div>
   </section>`;
@@ -221,7 +219,7 @@ function eventsPage(){
   // All Events: All / This Month / Next 3 Months. My Events: All Time / This Month / Next 3 Months / Past
   const timeOptions = state.myOnly ? ['All Time','This Month','Next 3 Months','Past'] : ['All','This Month','Next 3 Months'];
   if(!timeOptions.includes(state.time)) state.time = timeOptions[0];
-  const list = events.filter(e=>(state.tab==='All'||e.cat===state.tab)&&(state.myOnly?isReg(e):!isPast(e))&&timeFilters[state.time](e)&&(!state.scopes.size||state.scopes.has(e.scope)));
+  const list = events.filter(e=>(state.tab==='All'||e.cat===state.tab)&&(state.myOnly?isReg(e):!isPast(e)&&!isReg(e))&&timeFilters[state.time](e)&&(!state.scopes.size||state.scopes.has(e.scope)));
   const nScopes = state.scopes.size;
   return `<section class="screen"><div class="page-top"></div>
     <div class="search-row"><label class="search">⌕<input placeholder="Search events…" oninput="liveSearch(this.value,'.event-card')"></label><button class="filter-button ${nScopes?'on':''}" onclick="openFilter()" aria-label="Filter by Local, Area or National">☷${nScopes?`<b>${nScopes}</b>`:''}</button></div>
