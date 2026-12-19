@@ -2,7 +2,7 @@ const app = document.querySelector('#app');
 const state = {
   page: 'home', tab: 'All', myOnly: false, eventId: 0,
   industry: null, profession: null, region: 0, cart: 0, notifications: false,
-  toast: '', sheet: null, ticket: 0, registered: new Set([2,7,8,9]), myTicket: {2:0,7:0,8:0,9:0}, time: 'Upcoming'
+  toast: '', sheet: null, ticket: 0, registered: new Set([2,5,6,7,8,9,11,12,13,14,15,16]), myTicket: {2:0,5:0,6:0,7:0,8:0,9:0,11:0,12:0,13:0,14:0,15:0,16:0}, time: 'Upcoming'
 };
 
 // ---------- Sample data (illustrative only) ----------
@@ -29,11 +29,25 @@ const events = [
   { id:9, title:'Area Convention 2026', short:'AREA<br>CON', cover:'inspire', cat:'Event', scope:'Area', date:'15 Aug 2026 · 9:00 AM', place:'Miri', price:'RM120', organizer:'JCI Area Sabah & Sarawak', open:'Member, Alumni',
     about:'Annual area convention with trainings, awards and the area general assembly.', tickets:[['Delegate','RM120']] },
   { id:10, title:'National Convention 2026', short:'NATCON<br>2026', cover:'toym', cat:'Event', scope:'National', date:'6 Jun 2026 · 9:00 AM', place:'Kuala Lumpur', price:'RM280', organizer:'JCI Malaysia', open:'Member, Alumni',
-    about:'The yearly national convention of JCI Malaysia.', tickets:[['Delegate','RM280']] }
+    about:'The yearly national convention of JCI Malaysia.', tickets:[['Delegate','RM280']] },
+  // More past events the member attended
+  { id:11, title:'Mid-Autumn Lantern Night', short:'LANTERN<br>NIGHT', cover:'inspire', cat:'Event', scope:'Local', date:'5 Oct 2026 · 7:00 PM', place:'Kuching Old Bazaar', price:'Free (RSVP)', organizer:'JCI Kuching', open:'Member, Alumni, Public',
+    about:'Lantern walk and mooncake tasting with members, families and friends.', tickets:[['RSVP','Free']] },
+  { id:12, title:'Beach Clean-Up Day', short:'BEACH<br>CLEAN', cover:'hike', cat:'Project', scope:'Local', date:'19 Sep 2026 · 7:30 AM', place:'Damai Beach, Santubong', price:'Free (RSVP)', organizer:'JCI Kuching', open:'Member, Alumni, Public',
+    about:'Community project clearing litter along Damai Beach with local schools.', tickets:[['Volunteer','Free']] },
+  { id:13, title:'Personal Branding Workshop', short:'BRAND<br>YOU', cover:'speak', cat:'Skill Development', scope:'Area', date:'29 Aug 2026 · 9:30 AM', place:'JCI Kuching Secretariat', price:'RM30', organizer:'JCI Area Sabah & Sarawak', open:'Member, Alumni',
+    about:'Build your LinkedIn profile, pitch and online presence in one morning.', tickets:[['Member','RM30']] },
+  { id:14, title:'Members Badminton Friendly', short:'BADMIN<br>TON', cover:'biz', cat:'Program', scope:'Local', date:'25 Jul 2026 · 3:00 PM', place:'Stadium Perpaduan, Kuching', price:'RM15', organizer:'JCI Kuching', open:'Member, Alumni',
+    about:'Friendly doubles games and refreshments for members and alumni.', tickets:[['Player','RM15']] },
+  { id:15, title:'Entrepreneur Sharing Session', short:'BIZ<br>TALK', cover:'gmm', cat:'Program', scope:'Local', date:'13 Jun 2026 · 2:00 PM', place:'Kuching Co-working Hub', price:'RM20', organizer:'JCI Kuching', open:'Member, Alumni, Public',
+    about:'Three local founders share how they started and grew their businesses.', tickets:[['Member','RM20']] },
+  { id:16, title:'New Members Orientation', short:'NEW<br>MEMBERS', cover:'toym', cat:'Event', scope:'Local', date:'18 Apr 2026 · 10:00 AM', place:'JCI Kuching Secretariat', price:'Free', organizer:'JCI Kuching', open:'New members',
+    about:'Introduction to JCI, the local organisation and how to get involved.', tickets:[['New member','Free']] }
 ];
 // Person in charge (PIC) for each event, shown on the event's Contact Organizer card
 [['Amanda Wee','Project Director'],['Jessica Lo','Event Chair'],['Brandon Tay','Event Chair'],['Faizal Rahim','Program Director'],['Cheng Li Ting','Event Chair'],['Hidayah Omar','Program Director'],
- ['Ivy Sim','Event Chair'],['Ahmad Faris','Project Director'],['Grace Ting','Training Director'],['Kenny Wong','Convention Chair'],['Lim Siew Ling','Convention Chair']]
+ ['Ivy Sim','Event Chair'],['Ahmad Faris','Project Director'],['Grace Ting','Training Director'],['Kenny Wong','Convention Chair'],['Lim Siew Ling','Convention Chair'],
+ ['Chloe Ngu','Event Chair'],['Daniel Kho','Project Director'],['Rebecca Lim','Training Director'],['Jason Ling','Sports Director'],['Aaron Chai','Program Director'],['Michelle Ting','Membership Director']]
   .forEach((pic,i)=>events[i].pic=pic);
 // Real dates, parsed from the display text, for sorting and the time filter
 // (parsed by hand: iPhone Safari rejects strings like "6 Feb 2027 7:30 PM")
