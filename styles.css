@@ -182,3 +182,72 @@ button { border:0; cursor:pointer; }
 .card-price{font-size:15px;color:#1258c7;white-space:nowrap;margin-left:auto}
 .reg-card .card-price{color:#0a7f74}
 .past-card .ticket-name{color:#6b7c88}.past-card .card-price{color:#7b8a95}
+
+/* ---------- v3.8 one price colour, home LO block, renewal, notifications, filters, profile ---------- */
+/* Price: one colour everywhere; my own events show no price */
+.card-price,.reg-card .card-price,.past-card .card-price{color:var(--ink);font-size:15px}
+.past-card .card-price{color:#7b8a95}
+.spots{font-size:13px;font-weight:700;color:#c2410c;white-space:nowrap}
+.muted{color:var(--muted)}
+/* Home */
+.icon-btn.bell{position:relative}
+.icon-btn.bell b{position:absolute;top:-2px;right:-2px;background:#e5484d;color:#fff;font-size:12px;border-radius:10px;min-width:19px;height:19px;display:grid;place-items:center;padding:0 4px}
+.renew-banner{display:flex;align-items:center;gap:12px;margin:8px 20px 4px;padding:12px 14px;border-radius:14px;background:#fff6e5;border:1px solid #f5d79e}
+.renew-banner div{flex:1;min-width:0}
+.renew-banner b{display:block;font-size:14px;color:#7a4b00}
+.renew-banner small{display:block;font-size:13px;color:#8a6a33;margin-top:2px;line-height:1.3}
+.renew-banner button{background:#d97706;color:#fff;font-weight:700;border-radius:10px;padding:9px 14px;white-space:nowrap}
+.next-event{display:block;cursor:pointer}
+.next-event span,.next-event b,.next-event small{display:block}
+.next-event span{font-size:13px}
+.countdown{font-style:normal;background:var(--blue);color:#fff;border-radius:8px;padding:1px 7px;margin-left:4px}
+.next-actions{display:flex;gap:8px;margin-top:10px}
+.next-actions button{flex:1;background:var(--blue);color:#fff;font-weight:700;border-radius:10px;padding:9px 6px;font-size:14px}
+.next-actions button.ghost{background:#fff;color:var(--blue);border:1px solid #b9dcf2}
+.see-all{display:block;width:calc(100% - 40px);margin:4px 20px 8px;padding:12px;border-radius:12px;background:#fff;border:1px solid var(--line);color:#1258c7;font-weight:700}
+.lo-title{align-items:baseline;justify-content:flex-start;gap:8px;padding-top:18px}
+.lo-title small{font-size:13px;color:var(--muted);font-weight:600}
+.lo-block{margin:8px 20px 24px;padding:6px 14px 14px;border:1px solid var(--line);border-radius:16px;background:#fff}
+.lo-news{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.lo-news time{flex:0 0 46px;font-size:13px;font-weight:700;color:var(--blue)}
+.lo-news b{display:block;font-size:15px}
+.lo-news small{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.lo-president{margin-top:12px}
+/* Notifications */
+.note-list{padding:4px 0 20px}
+.note{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;padding:14px 20px;background:#fff;border-bottom:1px solid var(--line);color:var(--ink)}
+.note.unread{background:#f2f9fd}
+.note i{font-style:normal;flex:0 0 36px;height:36px;border-radius:50%;background:var(--pale);display:grid;place-items:center;font-size:16px}
+.note span{flex:1;min-width:0}
+.note b{display:block;font-size:15px;line-height:1.3}
+.note small{display:block;font-size:13px;color:var(--muted);margin-top:3px}
+.note time{font-size:13px;color:var(--muted);white-space:nowrap}
+/* Events filter */
+.filter-button{position:relative}
+.filter-button.on{background:var(--blue);color:#fff}
+.filter-button b{position:absolute;top:-4px;right:-4px;background:#e5484d;color:#fff;font-size:12px;border-radius:10px;min-width:18px;height:18px;display:grid;place-items:center}
+.active-filter{display:flex;justify-content:space-between;align-items:center;margin:0 20px 8px;font-size:13px;color:var(--muted)}
+.active-filter button{background:none;color:#1258c7;font-weight:700;font-size:13px}
+.choice span b{display:block;font-size:17px}
+.choice span small{display:block;font-size:13px;color:var(--muted)}
+/* Event details */
+.quick-actions{display:flex;gap:10px;margin:14px 0 4px}
+.quick-actions button{flex:1;padding:11px 8px;border-radius:12px;background:#fff;border:1px solid #b9dcf2;color:var(--blue);font-weight:700;font-size:14px}
+/* Directory */
+.lo-chip{font-weight:700}
+/* Business profile */
+.profile-form{padding:14px 20px 28px}
+.profile-form label{display:block;font-size:14px;font-weight:700;color:#435563;margin-bottom:14px}
+.profile-form input:not([type=checkbox]),.profile-form select,.profile-form textarea{display:block;width:100%;margin-top:6px;padding:11px 12px;border:1px solid #cfdbe3;border-radius:10px;font:inherit;font-size:16px;font-weight:400;color:var(--ink);background:#fff;box-sizing:border-box}
+.profile-form .choice{font-weight:400;padding:4px 0 10px}
+.primary.wide{width:100%;padding:13px;border-radius:12px;font-weight:700;font-size:16px}
+.preview-title{margin:24px 0 6px;font-size:15px;color:var(--muted)}
+.profile-form .member{margin-left:0;margin-right:0}
+.link-btn{background:none;color:#1258c7;font-weight:700;padding:0 0 0 6px;font-size:inherit}
+/* Readability: nothing smaller than 13px (nav labels and badges excepted) */
+.pill,.member-summary span,.member-summary small,.president-card span,.president-card p,.president-card .read-more,
+.more-row small,.chips.small .chip,.tags em,.id-grid small,.contact-row small,.acc-head small,.acc-item small,
+.pic-card small,.bar-info small,.event-card .meta,.ticket-name,.industry-tile small,.profession-row small{font-size:13px}
+.nav button small{font-size:11px}
+.profile-form label.choice{display:flex}
+.active-filter button{white-space:nowrap;flex:0 0 auto}

@@ -2,8 +2,10 @@ const app = document.querySelector('#app');
 const state = {
   page: 'home', tab: 'All', myOnly: false, eventId: 0,
   industry: null, profession: null, region: 0, cart: 0, notifications: false,
-  toast: '', sheet: null, ticket: 0, registered: new Set([2,5,6,7,8,9,11,12,13,14,15,16]), myTicket: {2:0,5:0,6:0,7:0,8:0,9:0,11:0,12:0,13:0,14:0,15:0,16:0}, time: 'All'
+  toast: '', sheet: null, ticket: 0, registered: new Set([2,5,6,7,8,9,11,12,13,14,15,16]), myTicket: {2:0,5:0,6:0,7:0,8:0,9:0,11:0,12:0,13:0,14:0,15:0,16:0}, time: 'All',
+  scopes: new Set(), draftScopes: new Set(), myLO: false, renewed: false, readNotes: false
 };
+const MY_LO = 'JCI Kuching';
 
 // ---------- Sample data (illustrative only) ----------
 const events = [
@@ -58,6 +60,12 @@ events.forEach(e=>{
 });
 const startOfToday = () => { const d=new Date(); d.setHours(0,0,0,0); return d; };
 const isPast = e => e.when < startOfToday();
+const shortDate = d => `${d.getDate()} ${MONTHS[d.getMonth()]}`;
+const daysUntil = e => Math.round((new Date(e.when).setHours(0,0,0,0) - startOfToday()) / 864e5);
+const inDays = n => n===0 ? 'Today' : n===1 ? 'Tomorrow' : `In ${n} days`;
+// Seats left and registration deadline (3 days before) for upcoming events
+const SPOTS = {0:120,1:18,2:25,3:40,4:12,5:8,6:30};
+events.forEach(e=>{ e.spots = SPOTS[e.id]; const c=new Date(e.when); c.setDate(c.getDate()-3); e.closes=shortDate(c); });
 const timeFilters = {
   'All': ()=>true,
   'This Month': e=>{ const t=new Date(); return e.when.getMonth()===t.getMonth() && e.when.getFullYear()===t.getFullYear(); },
@@ -135,7 +143,7 @@ const products = [['2027 Rise as One T-Shirt','RM58.00','JCIM TEE'],["JCI Leader
 
 // ---------- Shared pieces ----------
 const tabs = [['home','⌂','Home'],['events','▦','Events'],['directory','⌕','Directory'],['more','☰','More']];
-const navOwner = { detail:'events', shop:'more', cart:'more' };
+const navOwner = { detail:'events', shop:'more', cart:'more', profile:'more', notifications:'home' };
 const nav = () => `<nav class="nav">${tabs.map(([p,i,l])=>`<button class="${(navOwner[state.page]||state.page)===p?'selected':''}" onclick="go('${p}')" aria-label="${l}">${i}<small>${l}</small></button>`).join('')}</nav>`;
 const header = (title, back, extra='') => `<header class="top">${back?`<button class="back" onclick="go('${back}')" aria-label="Back">‹</button>`:'<span></span>'}<h1>${title}</h1>${extra||'<span></span>'}</header>`;
 const initials = n => n.replace(/^Dr\.\s*/,'').split(' ').map(w=>w[0]).slice(0,2).join('');
@@ -145,10 +153,12 @@ const byDate = (a,b)=>a.when-b.when;
 function eventCard(e){
   const reg = isReg(e), past = isPast(e), t = reg ? e.tickets[state.myTicket[e.id] ?? 0] : null;
   const cls = past ? (reg?'past-card attended':'past-card') : (reg?'reg-card':'');
-  // Bottom row: ticket (if mine) on the left, price on the right. No corner badge or scope tag: colour shows the status.
-  const left = reg ? `<span class="ticket-name">${past?'✓ Attended':'✓ Going'} · ${t[0]}</span>` : past ? '<span class="ticket-name">Ended</span>' : '<span></span>';
-  const price = reg ? t[1] : e.price;
-  return `<article class="event-card ${cls}" onclick="openEvent(${e.id})"><div class="poster cover-${e.cover}">${e.short}</div><div class="event-info"><h3>${e.title}</h3><div class="meta">▣ ${e.date}<br>⌖ ${e.place}</div><div class="card-foot">${left}<b class="card-price">${price}</b></div></div></article>`;
+  // Bottom row. My events: status + ticket, no price (I already paid). Others: price on the right in one colour,
+  // with a "few spots left" hint when seats are low. The card colour shows the status.
+  const foot = reg
+    ? `<span class="ticket-name">${past?'✓ Attended':'✓ Going'} · ${t[0]}</span>`
+    : `${past?'<span class="ticket-name">Ended</span>':e.spots<=20?`<span class="spots">Only ${e.spots} spots left</span>`:'<span></span>'}<b class="card-price">${e.price}</b>`;
+  return `<article class="event-card ${cls}" onclick="openEvent(${e.id})"><div class="poster cover-${e.cover}">${e.short}</div><div class="event-info"><h3>${e.title}</h3><div class="meta">▣ ${e.date}<br>⌖ ${e.place}</div><div class="card-foot">${foot}</div></div></article>`;
 }
 
 // ---------- Pages ----------
@@ -157,13 +167,43 @@ function home(){
   const next = events.filter(e=>isReg(e)&&!isPast(e)).sort(byDate)[0];
   // Non-featured first so this list doesn't just repeat the carousel above
   const open = events.filter(e=>!isReg(e)&&!isPast(e)).sort(byDate).sort((a,b)=>(a.featured?1:0)-(b.featured?1:0)).slice(0,3);
+  const unread = state.readNotes ? 0 : notes().length;
+  const lo = loInfo;
   return `<section class="screen">
-    <div class="home-top"><div class="brand">JCI <span class="shield">◈</span></div><button class="icon-btn" onclick="toast('No new notifications')" aria-label="Notifications">🔔</button></div>
+    <div class="home-top"><div class="brand">JCI <span class="shield">◈</span></div><button class="icon-btn bell" onclick="go('notifications')" aria-label="Notifications">🔔${unread?`<b>${unread}</b>`:''}</button></div>
+    ${state.renewed?'':`<div class="renew-banner"><div><b>Membership expires 31 Dec 2026</b><small>Renew to keep member prices and your Digital ID</small></div><button onclick="openSheet('renew')">Renew</button></div>`}
     <div class="row-title"><h2>Featured Events</h2></div>
     <div class="featured">${featured.map(e=>`<article class="feature-card cover-${e.cover}" onclick="openEvent(${e.id})"><span class="pill">${e.scope}</span><h2>${e.title}</h2><p>${e.date}<br>⌖ ${e.place}</p><button class="feature-cta ${isReg(e)?'done':''}" onclick="event.stopPropagation();${isReg(e)?`openEvent(${e.id})`:`openRegister(${e.id})`}">${isReg(e)?'Going ✓':'Register Now'}</button></article>`).join('')}</div>
-    ${next?`<button class="next-event" onclick="openEvent(${next.id})"><span>Your next event</span><b>${next.title}</b><small>${next.date} · ${next.place}</small><em>›</em></button>`:''}
+    ${next?`<div class="next-event" onclick="openEvent(${next.id})"><span>Your next event · <i class="countdown">${inDays(daysUntil(next))}</i></span><b>${next.title}</b><small>${next.date} · ${next.place}</small><div class="next-actions"><button onclick="event.stopPropagation();openSheet('id')">Check-in Code</button><button class="ghost" onclick="event.stopPropagation();addToCalendar(${next.id})">Add to Calendar</button></div></div>`:''}
     <div class="row-title"><h2>Open for Registration</h2><button onclick="go('events')">View All</button></div>
     ${open.map(eventCard).join('')}
+    <button class="see-all" onclick="go('events')">See all events →</button>
+    <div class="row-title lo-title"><h2>${MY_LO}</h2><small>Your LO</small></div>
+    <div class="lo-block">
+      ${lo.news.map(([d,t,s])=>`<div class="lo-news"><time>${d}</time><div><b>${t}</b><small>${s}</small></div></div>`).join('')}
+      <div class="pic-card lo-president"><div class="avatar">${initials(lo.president)}</div><div><b>${lo.president}</b><small>LO President 2026 · ${MY_LO}</small></div><button onclick="openSheet('lo')">Contact</button></div>
+    </div>
+  </section>`;
+}
+// The member's own LO, shown at the bottom of Home
+const loInfo = {
+  president: 'Jonathan Ting',
+  news: [
+    ['18 Dec','December GMM moved to the Secretariat','Same date and time · 7:30 PM, 30 Dec'],
+    ['10 Dec','2027 Board nominations are open','Submit by 31 Dec to the LO Secretary']
+  ]
+};
+// Notifications behind the bell on Home
+const notes = () => [
+  ['⏰', `Year-End Fellowship Night is ${inDays(daysUntil(events[6])).toLowerCase()}`, 'Tap to see the details and your check-in code', 'openEvent(6)', 'Today'],
+  ['✓', 'Registration confirmed: Public Speaking Workshop', 'Member ticket · RM25', 'openEvent(5)', '2 days ago'],
+  ['📣', `${MY_LO}: December GMM moved to the Secretariat`, 'Same date and time · 7:30 PM, 30 Dec', "go('home')", '18 Dec'],
+  ['◈', 'Your membership expires on 31 Dec 2026', 'Renew to keep member prices', "openSheet('renew')", '15 Dec'],
+  ['★', 'New event: JCIM Inspire 2.0 is open for registration', 'Area Sabah & Sarawak · 23 Jan 2027', 'openEvent(1)', '12 Dec']
+].filter(n=>!(state.renewed && n[0]==='◈'));
+function notifications(){
+  return `<section class="screen">${header('Notifications','home')}
+    <div class="note-list">${notes().map(([i,t,s,fn,when])=>`<button class="note ${state.readNotes?'':'unread'}" onclick="${fn}"><i>${i}</i><span><b>${t}</b><small>${s}</small></span><time>${when}</time></button>`).join('')}</div>
   </section>`;
 }
 
@@ -181,9 +221,11 @@ function eventsPage(){
   // All Events: All / This Month / Next 3 Months. My Events: All Time / This Month / Next 3 Months / Past
   const timeOptions = state.myOnly ? ['All Time','This Month','Next 3 Months','Past'] : ['All','This Month','Next 3 Months'];
   if(!timeOptions.includes(state.time)) state.time = timeOptions[0];
-  const list = events.filter(e=>(state.tab==='All'||e.cat===state.tab)&&(state.myOnly?isReg(e):!isPast(e))&&timeFilters[state.time](e));
+  const list = events.filter(e=>(state.tab==='All'||e.cat===state.tab)&&(state.myOnly?isReg(e):!isPast(e))&&timeFilters[state.time](e)&&(!state.scopes.size||state.scopes.has(e.scope)));
+  const nScopes = state.scopes.size;
   return `<section class="screen"><div class="page-top"></div>
-    <div class="search-row"><label class="search">⌕<input placeholder="Search events…" oninput="liveSearch(this.value,'.event-card')"></label><button class="filter-button" onclick="openSheet('filter')" aria-label="Filter">☷</button></div>
+    <div class="search-row"><label class="search">⌕<input placeholder="Search events…" oninput="liveSearch(this.value,'.event-card')"></label><button class="filter-button ${nScopes?'on':''}" onclick="openFilter()" aria-label="Filter by Local, Area or National">☷${nScopes?`<b>${nScopes}</b>`:''}</button></div>
+    ${nScopes?`<div class="active-filter">Showing ${[...state.scopes].join(', ')} events <button onclick="state.scopes.clear();render(true)">Clear ×</button></div>`:''}
     <div class="segment"><button class="${state.myOnly?'':'on'}" onclick="setEventView(false)">All Events</button><button class="${state.myOnly?'on':''}" onclick="setEventView(true)">My Events (${state.registered.size})</button></div>
     <div class="tabs">${['All','Program','Skill Development','Event','Project'].map(x=>`<button class="tab ${state.tab===x?'active':''}" onclick="state.tab='${x}';render(true)">${x}</button>`).join('')}</div>
     <div class="chips small time-chips">${timeOptions.map(k=>`<button class="chip ${state.time===k?'on':''}" onclick="pickTime('${k}')">${k}</button>`).join('')}</div>
@@ -212,7 +254,9 @@ function detail(){
       <h1>${e.title}</h1><p class="organizer">Organized by ${e.organizer}</p>
       <div class="price-big">${e.price}</div>
       <div class="info-line"><span>▣</span><div>${e.date}</div></div>
-      <div class="info-line"><span>⌖</span><div>${e.place}<br><span class="link" onclick="toast('Map prototype')">View on Map</span></div></div>
+      <div class="info-line"><span>⌖</span><div>${e.place}<br><span class="link" onclick="toast('Opening Google Maps / Waze (prototype)')">Open in Maps</span></div></div>
+      ${!isPast(e)&&!reg&&e.spots?`<div class="info-line"><span>◴</span><div>Registration closes ${e.closes}<br><span class="${e.spots<=20?'spots':'muted'}">${e.spots} spots left</span></div></div>`:''}
+      ${isPast(e)?'':`<div class="quick-actions"><button onclick="addToCalendar(${e.id})">▣ Add to Calendar</button><button onclick="shareEvent(${e.id})">⇪ Share</button></div>`}
       <div class="detail-content"><h3>About</h3><p>${e.about}</p><h3>Open For</h3><p>${e.open}</p>
         <h3>Contact Organizer</h3>
         <div class="pic-card"><div class="avatar">${initials(picName)}</div><div><b>${picName}</b><small>${picRole} · ${e.organizer}</small></div><button onclick="openSheet('organizer')">Contact</button></div>
@@ -226,7 +270,7 @@ function memberCard(m){
 }
 
 // Directory: industry grid → professions in that industry → members. Region filter applies at every level.
-const inRegion = m => state.region===0 || m.region===regions[state.region];
+const inRegion = m => state.myLO ? m.lo===MY_LO : (state.region===0 || m.region===regions[state.region]);
 const countWhere = f => members.filter(m=>inRegion(m)&&f(m)).length;
 const plural = n => `${n} member${n===1?'':'s'}`;
 
@@ -238,7 +282,10 @@ function dirResults(){
   }
   if(!state.profession){
     // Accordion: each industry is a row; tapping it opens its professions underneath
+    // With My LO or a region picked, hide industries that have nobody in them
+    const filtered = state.myLO || state.region!==0;
     return `<div class="result-head">Choose an industry</div><div class="accordion">${industries.map(([n,i,profs],k)=>{
+      if(filtered && !countWhere(m=>m.industry===n)) return '';
       const open = state.industry===k;
       return `<div class="acc ${open?'open':''}"><button class="acc-head" onclick="toggleIndustry(${k})" aria-expanded="${open}"><i>${i}</i><span><b>${n}</b><small>${plural(countWhere(m=>m.industry===n))}</small></span><em>⌄</em></button>${open?`<div class="acc-body">${[...profs].sort((a,b)=>a.localeCompare(b)).map(p=>`<button class="acc-item" onclick="pickProfession('${p}')"><span>${p}</span><small>${countWhere(m=>m.profession===p)}</small><em>›</em></button>`).join('')}</div>`:''}</div>`;
     }).join('')}</div>`;
@@ -252,7 +299,7 @@ function dirResults(){
 function directory(){
   return `<section class="screen"><div class="page-top"></div>
     <div class="directory-search search">⌕<input placeholder="Search name, company or service…" value="${(state.q||'').replace(/"/g,'&quot;')}" oninput="state.q=this.value;document.querySelector('#dir-results').innerHTML=dirResults()"></div>
-    <div class="chips small">${regions.map((r,k)=>`<button class="chip ${state.region===k?'on':''}" onclick="state.region=${k};render(true)">${r==='All'?'All regions':r}</button>`).join('')}</div>
+    <div class="chips small"><button class="chip lo-chip ${state.myLO?'on':''}" onclick="state.myLO=!state.myLO;render(true)">★ My LO</button>${regions.map((r,k)=>`<button class="chip ${!state.myLO&&state.region===k?'on':''}" onclick="state.myLO=false;state.region=${k};render(true)">${r==='All'?'All regions':r}</button>`).join('')}</div>
     <div id="dir-results">${dirResults()}</div>
   </section>`;
 }
@@ -264,7 +311,7 @@ function idSheet(){
   let cells=''; for(let i=0;i<121;i++){ const on=((i*37+i*i*7)%5)<2 || [0,1,2,10,11,12,22,110,111,112,120].includes(i); cells+=`<i class="${on?'on':''}"></i>`; }
   return `<div class="id-card"><div class="id-top"><div class="brand">JCI <span class="shield">◈</span></div><small>Malaysia</small></div>
       <div class="id-person"><div class="settings-avatar">VC</div><div><b>Vincent Chai</b><span>JCI Kuching</span></div></div>
-      <div class="id-grid"><div><small>Member No.</small><b>JCIM-028-0179</b></div><div><small>Status</small><b class="active-status">Active</b></div><div><small>Member since</small><b>2024</b></div><div><small>Valid until</small><b>31 Dec 2027</b></div></div>
+      <div class="id-grid"><div><small>Member No.</small><b>JCIM-028-0179</b></div><div><small>Status</small><b class="active-status">Active</b></div><div><small>Member since</small><b>2024</b></div><div><small>Valid until</small><b>31 Dec ${state.renewed?2027:2026}</b></div></div>
     </div>
     <div class="qr-box"><div class="qr">${cells}</div><p>Show this code at event check-in</p></div>
     <button class="secondary sheet-close" onclick="closeSheet()">Close</button>`;
@@ -279,10 +326,10 @@ function more(){
       <button class="president-card mt" onclick="toast('Area overview prototype')"><div class="leader-photo">AS</div><div><span>Your Area · Area Sabah &amp; Sarawak</span><h3>Area Overview</h3><p class="preview">Local organisations across the region working together on youth leadership, community projects and business networking…</p><small class="read-more">View area ›</small></div></button>
     </div>
     <div class="more-section"><div class="more-heading"><h2>My JCI</h2></div><div class="explore-section">
+      ${row("go('profile')",'◧','My Business Profile','How members find you in the Directory')}
       ${row('openMyEvents()','▦','My Events',`${state.registered.size} registered`)}
-      ${row("toast('My JCI Career prototype')",'▣','My JCI Career','Positions & trainings')}
-      ${row("go('shop')",'♧','JCIM Shop','Merchandise & cart')}
-      ${row("toast('Order History prototype')",'◴','Order History')}
+      ${row("toast('My Trainings & Awards prototype')",'▣','My Trainings & Awards','Positions, trainings & certificates')}
+      ${row("go('shop')",'♧','JCIM Shop','Merchandise, cart & my orders')}
     </div></div>
     <div class="more-section"><div class="more-heading"><h2>Settings</h2></div><div class="explore-section">
       ${row("toast('Security prototype')",'♙','Lock screen and security','Fingerprints, Touch ID')}
@@ -296,9 +343,35 @@ function more(){
   </section>`;
 }
 
+// My Business Profile: the member keeps their own Directory entry up to date (edits show in Directory right away)
+const me = () => members.find(m=>m.name==='Vincent Chai');
+function profile(){
+  const m = me(), esc = v => String(v).replace(/"/g,'&quot;');
+  const profOptions = industries.map(([n,,ps])=>`<optgroup label="${n}">${[...ps].sort().map(p=>`<option ${p===m.profession?'selected':''}>${p}</option>`).join('')}</optgroup>`).join('');
+  return `<section class="screen">${header('My Business Profile','more')}
+    <div class="profile-form">
+      <p class="sheet-note">This is how other members find you in the Directory.</p>
+      <label>Company<input id="pf-company" value="${esc(m.company)}"></label>
+      <label>Profession<select id="pf-prof">${profOptions}</select></label>
+      <label>What I offer<textarea id="pf-offer" rows="2">${m.offer}</textarea></label>
+      <label>Who I'm looking for<textarea id="pf-seek" rows="2">${m.seek}</textarea></label>
+      <label class="choice"><input type="checkbox" checked> <span><b>Show my WhatsApp and phone</b><small>Only signed-in members can see them</small></span></label>
+      <button class="primary wide" onclick="saveProfile()">Save</button>
+      <h3 class="preview-title">Preview in Directory</h3>
+      ${memberCard(m)}
+    </div>
+  </section>`;
+}
+function saveProfile(){
+  const m = me(), v = id => document.querySelector(id).value.trim();
+  m.company = v('#pf-company')||m.company; m.profession = v('#pf-prof'); m.industry = industryOf(m.profession);
+  m.offer = v('#pf-offer')||m.offer; m.seek = v('#pf-seek')||m.seek;
+  toast('Profile saved');
+}
+
 function shop(){
   const cartBtn = `<button class="cart-btn" onclick="go('cart')" aria-label="Cart">🛒${state.cart?`<b>${state.cart}</b>`:''}</button>`;
-  return `<section class="screen">${header('JCIM Shop','more',cartBtn)}<p class="eyebrow shop-sub">Wear the movement. Support the mission.</p>
+  return `<section class="screen">${header('JCIM Shop','more',cartBtn)}<p class="eyebrow shop-sub">Wear the movement. Support the mission. <button class="link-btn" onclick="toast('My Orders prototype')">My Orders ›</button></p>
     <div class="product-grid">${products.map((p,i)=>`<article class="product"><div class="product-img ${i%2?'two':''}">${p[2]}</div><h3>${p[0]}</h3><b>${p[1]}</b><br><small>In Stock</small><button onclick="addCart()">Add to cart</button></article>`).join('')}</div>
   </section>`;
 }
@@ -312,7 +385,12 @@ function cart(){
 function sheet(){
   if(!state.sheet) return '';
   let body = '';
-  if(state.sheet==='filter') body = `<h2>Filter Events</h2>${['Local events','Area events','National events'].map(x=>`<label class="choice"><input type="checkbox"> ${x}</label>`).join('')}<div class="sheet-actions"><button class="secondary" onclick="closeSheet()">Clear</button><button class="primary" onclick="closeSheet();toast('Filters applied')">Show events</button></div>`;
+  // Filter = event level only (category and time already have their own rows on the page)
+  if(state.sheet==='filter') body = `<h2>Event Level</h2><p class="sheet-note">Show events organised by</p>${[['Local','Your LO and other LOs'],['Area','Area Sabah & Sarawak and other areas'],['National','JCI Malaysia']].map(([x,s])=>`<label class="choice"><input type="checkbox" ${state.draftScopes.has(x)?'checked':''} onchange="this.checked?state.draftScopes.add('${x}'):state.draftScopes.delete('${x}')"> <span><b>${x}</b><small>${s}</small></span></label>`).join('')}<div class="sheet-actions"><button class="secondary" onclick="state.scopes.clear();closeSheet()">Clear</button><button class="primary" onclick="state.scopes=new Set(state.draftScopes);closeSheet()">Show events</button></div>`;
+  if(state.sheet==='lo') body = `<h2>Contact ${loInfo.president}</h2><p class="sheet-note">LO President 2026 · ${MY_LO}</p>
+    <button class="contact-row" onclick="toast('Opening WhatsApp (prototype)')"><i>✆</i><span><b>WhatsApp</b><small>Fastest reply</small></span><em>›</em></button>
+    <button class="contact-row" onclick="toast('Opening email (prototype)')"><i>✉</i><span><b>Email</b><small>LO enquiries</small></span><em>›</em></button>`;
+  if(state.sheet==='renew') body = `<h2>Renew Membership</h2><p class="sheet-note">Vincent Chai · ${MY_LO}<br>Current membership ends 31 Dec 2026</p><label class="choice ticket"><input type="radio" checked> <span>2027 Membership</span><b>RM120</b></label><div class="sheet-actions"><button class="secondary" onclick="closeSheet()">Later</button><button class="primary" onclick="state.renewed=true;state.sheet=null;toast('Renewed until 31 Dec 2027')">Pay RM120</button></div>`;
   if(state.sheet==='id') body = idSheet();
   if(state.sheet==='organizer'){ const e = events[state.eventId];
     body = `<h2>Contact ${e.pic[0]}</h2><p class="sheet-note">${e.pic[1]} · ${e.organizer}<br>For questions about ${e.title}</p>
@@ -325,7 +403,7 @@ function sheet(){
 }
 
 // ---------- Actions ----------
-const pages = { home, events:eventsPage, detail, directory, more, shop, cart };
+const pages = { home, events:eventsPage, detail, directory, more, shop, cart, profile, notifications };
 // keep=true re-renders the same page in place (keeps scroll position); false = fresh page from the top
 function render(keep){
   const sx = keep ? [...document.querySelectorAll('.chips')].map(c=>c.scrollLeft) : [];
@@ -334,12 +412,15 @@ function render(keep){
   document.querySelectorAll('.chips').forEach((c,i)=>c.scrollLeft=sx[i]||0);
   const screen = document.querySelector('.screen'); if(screen) screen.scrollTop = sy;
 }
-function go(page){ if(page==='events'&&state.page!=='detail'){ state.myOnly=false; state.time='All'; } state.page=page; state.sheet=null; render(false); }
+function go(page){ if(page==='events'&&state.page!=='detail'){ state.myOnly=false; state.time='All'; } if(state.page==='notifications') state.readNotes=true; state.page=page; state.sheet=null; render(false); }
 function openMyEvents(){ state.myOnly=true; state.time='All Time'; state.tab='All'; state.page='events'; state.sheet=null; render(false); }
 function openEvent(id){ state.eventId=id; go('detail'); }
 function openRegister(id){ state.eventId=id; state.ticket=0; state.sheet='register'; render(true); }
 function confirmRegister(){ state.registered.add(state.eventId); state.myTicket[state.eventId]=state.ticket; state.sheet=null; toast(`You're going: ${events[state.eventId].title}`); }
 function openSheet(name){ state.sheet=name; render(true); }
+function openFilter(){ state.draftScopes=new Set(state.scopes); openSheet('filter'); }
+function addToCalendar(id){ toast('Added to your calendar'); }
+function shareEvent(id){ const e=events[id]; if(navigator.share) navigator.share({title:e.title, text:e.title+' · '+e.date}).catch(()=>{}); else toast('Event link copied'); }
 function closeSheet(){ state.sheet=null; render(true); }
 function addCart(){ state.cart++; toast('Added to cart'); }
 function toggleNotifications(){ state.notifications=!state.notifications; render(true); }
