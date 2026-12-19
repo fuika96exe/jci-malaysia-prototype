@@ -399,7 +399,7 @@ body,button,input,select,textarea{font-family:Roboto,-apple-system,BlinkMacSyste
 .dir-title{padding-bottom:14px}
 
 /* ============ v5.5 new hero file (old one stays cached on phones); notifications drop down from the bell ============ */
-.home-hero{background-image:url(img/hero-2.jpg)}
+.home-hero{background-image:url(img/hero-3.jpg)}
 .notes-backdrop{position:absolute;inset:0;z-index:30;background:#0f1f2b33}
 .notes-panel{position:absolute;z-index:31;top:62px;right:12px;width:min(340px,calc(100% - 24px));max-height:70%;display:flex;flex-direction:column;background:#fff;border-radius:16px;box-shadow:0 14px 40px #0f1f2b40;overflow:hidden;animation:notesIn .16s ease-out}
 .notes-panel:before{content:"";position:absolute;top:-7px;right:20px;width:14px;height:14px;background:#fff;transform:rotate(45deg)}
@@ -411,3 +411,8 @@ body,button,input,select,textarea{font-family:Roboto,-apple-system,BlinkMacSyste
 .notes-panel .note{padding:12px 16px}
 .notes-panel .note b{font-size:14px;font-weight:500}
 .notes-panel .note i{flex-basis:32px;height:32px;font-size:14px}
+
+/* v5.6 — hero fits the image exactly; card starts right under the tagline */
+.home-hero{aspect-ratio:828/493;background-color:#1d4f80}
+.home-sheet{margin-top:-8px;padding-top:12px}
+.hero-bell{top:6px}
