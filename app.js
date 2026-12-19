@@ -181,6 +181,8 @@ const ICONS = {
   grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>'
 };
 // Line icon for each industry in the Directory
+// Each industry gets its own soft colour so the list is easy to scan: [icon colour, tile background]
+const IND_COLOR = {'Agriculture & Environment':['#2e9d5b','#e2f5e9'],'Business & Finance':['#c98a00','#fdf3d7'],'Education':['#7b4fd6','#efe8fc'],'Food & Beverage':['#e56a1f','#fdeadd'],'Government & Public Sector':['#4a6178','#e6ecf2'],'Health & Medical':['#e0475b','#fde6e9'],'Logistics & Transportation':['#0f9a8f','#dcf4f1'],'Manufacturing':['#5a6b7d','#e9edf1'],'Media & Marketing':['#d0469b','#fbe5f2'],'Others':['#6f7c86','#eceff1'],'Professional Services':['#3d5bd9','#e6eafc'],'Property':['#9a6b3f','#f5ece2'],'Retail':['#b545c9','#f5e5f9'],'Technology':['#1a8ad4','#e0f0fb']};
 const INDUSTRY_IC = {'Professional Services':'briefcase','Business & Finance':'banknote','Media & Marketing':'megaphone','Retail':'bag','Property':'building','Food & Beverage':'utensils','Technology':'laptop','Health & Medical':'heart','Education':'cap','Logistics & Transportation':'truck','Manufacturing':'factory','Agriculture & Environment':'leaf','Government & Public Sector':'landmark','Others':'grid'};
 const ic = (name, cls='') => `<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
 const tabs = [['home','home','Home'],['events','calendar','Events'],['directory','users','Directory'],['more','menu','More']];
@@ -335,10 +337,10 @@ function dirResults(){
     // Accordion: each industry is a row; tapping it opens its professions underneath
     // With My LO or a region picked, hide industries that have nobody in them
     const filtered = state.myLO || state.region!==0;
-    return `<div class="result-head">Choose an industry</div><div class="accordion">${industries.map(([n,i,profs],k)=>{
+    return `<div class="dir-title"><h2>Find Business Partners</h2><p>Browse members by industry, then by profession</p></div><div class="accordion">${industries.map(([n,i,profs],k)=>{
       if(filtered && !countWhere(m=>m.industry===n)) return '';
       const open = state.industry===k;
-      return `<div class="acc ${open?'open':''}"><button class="acc-head" onclick="toggleIndustry(${k})" aria-expanded="${open}"><i>${ic(INDUSTRY_IC[n])}</i><span><b>${n}</b><small>${plural(countWhere(m=>m.industry===n))}</small></span>${ic('chevdown','acc-chev')}</button>${open?`<div class="acc-body">${[...profs].sort((a,b)=>a.localeCompare(b)).map(p=>`<button class="acc-item" onclick="pickProfession('${p}')"><span>${p}</span><small>${countWhere(m=>m.profession===p)}</small>${ic('chevron','chev')}</button>`).join('')}</div>`:''}</div>`;
+      return `<div class="acc ${open?'open':''}"><button class="acc-head" onclick="toggleIndustry(${k})" aria-expanded="${open}"><i style="--c:${IND_COLOR[n][0]};--bg:${IND_COLOR[n][1]}">${ic(INDUSTRY_IC[n])}</i><span><b>${n}</b><small>${plural(countWhere(m=>m.industry===n))}</small></span>${ic('chevdown','acc-chev')}</button>${open?`<div class="acc-body">${[...profs].sort((a,b)=>a.localeCompare(b)).map(p=>`<button class="acc-item" onclick="pickProfession('${p}')"><span>${p}</span><small>${countWhere(m=>m.profession===p)}</small>${ic('chevron','chev')}</button>`).join('')}</div>`:''}</div>`;
     }).join('')}</div>`;
   }
   const ind = industries[state.industry][0];

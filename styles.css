@@ -381,3 +381,19 @@ body,button,input,select,textarea{font-family:Roboto,-apple-system,BlinkMacSyste
 .member-actions button{display:flex;align-items:center;justify-content:center;gap:5px;border-color:#d5dde3;border-radius:10px;padding:9px 4px;font-weight:500}
 .member-actions .ic{width:16px;height:16px}
 .home-hero{aspect-ratio:828/578}
+
+/* ============ v5.4 plain bell like the original, clearer All/My Events switch, coloured industry tiles ============ */
+.hero-bell{background:transparent;width:40px;height:40px}
+.hero-bell .ic{width:27px;height:27px;stroke-width:1.6;filter:drop-shadow(0 1px 2px #0004)}
+/* All Events / My Events: outlined box, selected side filled blue */
+.segment{background:#fff;border:1px solid #d5dde3;border-radius:14px;padding:4px;box-shadow:0 2px 8px #1f2a3312}
+.segment button{color:#5b6b76;font-weight:500;font-size:15px;padding:10px;border-radius:10px}
+.segment .on{background:var(--blue);color:#fff;box-shadow:0 2px 6px #1a8ad455}
+/* Directory heading */
+.dir-title{padding:16px 20px 10px}
+.dir-title h2{font-size:20px;font-weight:500;margin:0;color:#26323a}
+.dir-title p{margin:3px 0 0;font-size:14px;color:var(--muted)}
+/* Coloured industry tiles */
+.acc-head i{background:var(--bg);color:var(--c);width:42px;height:42px}
+.acc-head i .ic{width:22px;height:22px;stroke-width:1.9}
+.dir-title{padding-bottom:14px}
