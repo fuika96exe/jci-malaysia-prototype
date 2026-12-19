@@ -397,3 +397,17 @@ body,button,input,select,textarea{font-family:Roboto,-apple-system,BlinkMacSyste
 .acc-head i{background:var(--bg);color:var(--c);width:42px;height:42px}
 .acc-head i .ic{width:22px;height:22px;stroke-width:1.9}
 .dir-title{padding-bottom:14px}
+
+/* ============ v5.5 new hero file (old one stays cached on phones); notifications drop down from the bell ============ */
+.home-hero{background-image:url(img/hero-2.jpg)}
+.notes-backdrop{position:absolute;inset:0;z-index:30;background:#0f1f2b33}
+.notes-panel{position:absolute;z-index:31;top:62px;right:12px;width:min(340px,calc(100% - 24px));max-height:70%;display:flex;flex-direction:column;background:#fff;border-radius:16px;box-shadow:0 14px 40px #0f1f2b40;overflow:hidden;animation:notesIn .16s ease-out}
+.notes-panel:before{content:"";position:absolute;top:-7px;right:20px;width:14px;height:14px;background:#fff;transform:rotate(45deg)}
+@keyframes notesIn{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:none}}
+.notes-head{position:relative;display:flex;align-items:center;justify-content:space-between;padding:14px 16px 10px;border-bottom:1px solid #edf0f2}
+.notes-head b{font-size:17px;font-weight:700}
+.notes-head button{background:none;color:var(--blue);font-size:14px;padding:0}
+.notes-scroll{overflow-y:auto}
+.notes-panel .note{padding:12px 16px}
+.notes-panel .note b{font-size:14px;font-weight:500}
+.notes-panel .note i{flex-basis:32px;height:32px;font-size:14px}

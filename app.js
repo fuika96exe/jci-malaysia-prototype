@@ -3,7 +3,7 @@ const state = {
   page: 'home', tab: 'All', myOnly: false, eventId: 0,
   industry: null, profession: null, region: 0, cart: 0, notifications: false,
   toast: '', sheet: null, ticket: 0, registered: new Set([2,5,6,7,8,9,11,12,13,14,15,16]), myTicket: {2:0,5:0,6:0,7:0,8:0,9:0,11:0,12:0,13:0,14:0,15:0,16:0}, time: 'All',
-  scopes: new Set(), draftScopes: new Set(), myLO: false, renewed: true, readNotes: false
+  scopes: new Set(), draftScopes: new Set(), myLO: false, renewed: true, readNotes: false, notesOpen: false
 };
 const MY_LO = 'JCI Kuching';
 
@@ -211,7 +211,7 @@ function home(){
   const unread = state.readNotes ? 0 : notes().length;
   return `<section class="screen home-screen">
     <div class="home-hero" role="img" aria-label="JCI Malaysia · Together we create lasting change">
-      <button class="hero-bell" onclick="go('notifications')" aria-label="Notifications">${ic('bell')}${unread?`<b>${unread}</b>`:''}</button>
+      <button class="hero-bell" onclick="toggleNotes()" aria-label="Notifications" aria-expanded="${state.notesOpen?'true':'false'}">${ic('bell')}${unread?`<b>${unread}</b>`:''}</button>
     </div>
     <div class="home-sheet">
       ${next?`<div class="next-event" onclick="openEvent(${next.id})">
@@ -254,6 +254,16 @@ const notes = () => [
   ['◈', 'Your membership expires on 31 Dec 2026', 'Renew to keep member prices', "openSheet('renew')", '15 Dec'],
   ['★', 'New event: JCIM Inspire 2.0 is open for registration', 'Area Sabah & Sarawak · 23 Jan 2027', 'openEvent(1)', '12 Dec']
 ].filter(n=>!(state.renewed && n[0]==='◈'));
+function notesPanel(){
+  if(!state.notesOpen) return '';
+  return `<div class="notes-backdrop" onclick="toggleNotes()"></div>
+  <div class="notes-panel" role="dialog" aria-label="Notifications">
+    <div class="notes-head"><b>Notifications</b><button onclick="toggleNotes()">Mark all as read</button></div>
+    <div class="notes-scroll">${notes().map(([i,t,s,fn,when])=>`<button class="note ${state.readNotes?'':'unread'}" onclick="state.notesOpen=false;state.readNotes=true;${fn}"><i>${i}</i><span><b>${t}</b><small>${s}</small></span><time>${when}</time></button>`).join('')}</div>
+  </div>`;
+}
+// Opening the panel shows the messages; closing it marks them as read
+function toggleNotes(){ if(state.notesOpen) state.readNotes=true; state.notesOpen=!state.notesOpen; render(true); }
 function notifications(){
   return `<section class="screen">${header('Notifications','home')}
     <div class="note-list">${notes().map(([i,t,s,fn,when])=>`<button class="note ${state.readNotes?'':'unread'}" onclick="${fn}"><i>${i}</i><span><b>${t}</b><small>${s}</small></span><time>${when}</time></button>`).join('')}</div>
@@ -460,11 +470,11 @@ const pages = { home, events:eventsPage, detail, directory, more, shop, cart, pr
 function render(keep){
   const sx = keep ? [...document.querySelectorAll('.chips')].map(c=>c.scrollLeft) : [];
   const sy = keep ? (document.querySelector('.screen')?.scrollTop||0) : 0;
-  app.innerHTML = pages[state.page]() + (state.page!=='detail'?nav():'') + sheet() + (state.toast?`<div class="toast">${state.toast}</div>`:'');
+  app.innerHTML = pages[state.page]() + (state.page!=='detail'?nav():'') + (state.page==='home'?notesPanel():'') + sheet() + (state.toast?`<div class="toast">${state.toast}</div>`:'');
   document.querySelectorAll('.chips').forEach((c,i)=>c.scrollLeft=sx[i]||0);
   const screen = document.querySelector('.screen'); if(screen) screen.scrollTop = sy;
 }
-function go(page){ if(page==='events'&&state.page!=='detail'){ state.myOnly=false; state.time='All'; } if(state.page==='notifications') state.readNotes=true; state.page=page; state.sheet=null; render(false); }
+function go(page){ if(page==='events'&&state.page!=='detail'){ state.myOnly=false; state.time='All'; } if(state.page==='notifications') state.readNotes=true; state.page=page; state.sheet=null; state.notesOpen=false; render(false); }
 function openMyEvents(){ state.myOnly=true; state.time='All Time'; state.tab='All'; state.page='events'; state.sheet=null; render(false); }
 function openEvent(id){ state.eventId=id; go('detail'); }
 function openRegister(id){ state.eventId=id; state.ticket=0; state.sheet='register'; render(true); }
