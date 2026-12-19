@@ -170,3 +170,15 @@ button { border:0; cursor:pointer; }
 .action-bar.attended{background:#f1f4f6;border-top-color:#dde3e7}
 .action-bar.attended .bar-info b{color:#4a5a66;font-size:16px}
 .past-card .price.going{color:#5f7482}
+
+/* ---------- v3.4 compact event cards: no badge, no scope tag, price on the right ---------- */
+.event-card{min-height:0;gap:12px;margin:10px 20px;padding:10px}
+.event-card .poster{width:82px;flex:0 0 82px;min-height:92px;font-size:13px;padding:6px}
+.event-info{display:flex;flex-direction:column}
+.event-info h3{font-size:16px;margin:2px 0 5px}
+.event-card .meta{font-size:12.5px;line-height:1.45}
+.card-foot{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:auto;padding-top:6px}
+.ticket-name{font-size:12px;font-weight:700;color:#0a7f74;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card-price{font-size:15px;color:#1258c7;white-space:nowrap;margin-left:auto}
+.reg-card .card-price{color:#0a7f74}
+.past-card .ticket-name{color:#6b7c88}.past-card .card-price{color:#7b8a95}

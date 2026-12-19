@@ -145,9 +145,10 @@ const byDate = (a,b)=>a.when-b.when;
 function eventCard(e){
   const reg = isReg(e), past = isPast(e), t = reg ? e.tickets[state.myTicket[e.id] ?? 0] : null;
   const cls = past ? (reg?'past-card attended':'past-card') : (reg?'reg-card':'');
-  const badge = past ? (reg?'<span class="reg-badge done">✓ Attended</span>':'<span class="reg-badge ended">Ended</span>') : (reg?'<span class="reg-badge">✓ Going</span>':'');
-  const line = reg ? `<div class="price going">${t[0]} ticket · ${t[1]}</div>` : past ? '<div class="price ended">Event ended</div>' : `<div class="price">${e.price}</div>`;
-  return `<article class="event-card ${cls}" onclick="openEvent(${e.id})">${badge}<div class="poster cover-${e.cover}">${e.short}</div><div class="event-info"><span class="pill">${e.scope}</span><h3>${e.title}</h3><div class="meta">▣ ${e.date}<br>⌖ ${e.place}</div>${line}</div></article>`;
+  // Bottom row: ticket (if mine) on the left, price on the right. No corner badge or scope tag: colour shows the status.
+  const left = reg ? `<span class="ticket-name">${past?'✓ Attended':'✓ Going'} · ${t[0]}</span>` : past ? '<span class="ticket-name">Ended</span>' : '<span></span>';
+  const price = reg ? t[1] : e.price;
+  return `<article class="event-card ${cls}" onclick="openEvent(${e.id})"><div class="poster cover-${e.cover}">${e.short}</div><div class="event-info"><h3>${e.title}</h3><div class="meta">▣ ${e.date}<br>⌖ ${e.place}</div><div class="card-foot">${left}<b class="card-price">${price}</b></div></div></article>`;
 }
 
 // ---------- Pages ----------
