@@ -420,3 +420,16 @@ body,button,input,select,textarea{font-family:Roboto,-apple-system,BlinkMacSyste
 /* v5.7 — straight edge under the hero (no rounded sheet) */
 .home-sheet{margin-top:0;border-radius:0;padding-top:12px}
 .accordion{margin-top:12px}
+
+/* v5.8 — real posters, message banners, original-style More icons */
+.poster.has-img{background:#dde5ea center/cover no-repeat;font-size:0}
+.detail-hero.has-img{position:relative;overflow:hidden;height:240px;background:#1b2b38}
+.detail-hero.has-img:before{content:"";position:absolute;inset:-20px;background:var(--img) center/cover;filter:blur(18px) brightness(.75)}
+.detail-hero.has-img img{position:relative;height:100%;width:auto;max-width:100%;object-fit:contain;display:block;margin:0 auto;box-shadow:0 6px 20px #0005}
+.msg-card{display:block;width:100%;padding:0;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 3px 11px #203a4b12;margin-bottom:12px}
+.msg-card img{display:block;width:100%;height:auto}
+.more-row i{width:28px;height:28px;background:none;border-radius:0;color:#4b5e6b}
+.more-row i .ic{width:25px;height:25px;stroke-width:1.5}
+.info-line>span .ic{width:21px;height:21px;color:#4b5e6b;stroke-width:1.6}
+.quick-actions button{display:flex;align-items:center;justify-content:center;gap:6px}
+.quick-actions .ic{width:17px;height:17px}

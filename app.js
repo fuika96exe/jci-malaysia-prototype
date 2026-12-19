@@ -13,12 +13,12 @@ const events = [
     about:'The Ten Outstanding Young Malaysians awards night, celebrating young people creating lasting change.', tickets:[['Super Early Bird','RM238'],['Normal','RM288']] },
   { id:1, title:'JCIM Inspire 2.0', short:'INSPIRE<br>2.0', cover:'inspire', cat:'Skill Development', scope:'Area', date:'23 Jan 2027 · 10:30 AM', place:'JCI Kuching Secretariat', price:'RM10', organizer:'JCI Area Sarawak', open:'Member, Alumni', featured:true,
     about:'A half-day leadership and personal growth session with guest trainers.', tickets:[['Member','RM10'],['Non-member','RM20']] },
-  { id:2, title:'GMM + ASC Celebration', short:'GMM<br>+ ASC', cover:'gmm', cat:'Event', scope:'Local', date:'6 Feb 2027 · 7:30 PM', place:'Mount Austin, Johor', price:'RM30 – RM40', organizer:'JCI Johor Bahru Entrepreneur', open:'Member, Alumni',
-    about:'General members meeting followed by the annual celebration dinner.', tickets:[['Member','RM30'],['Guest','RM40']] },
-  { id:3, title:'Gather for Sport: Hiking', short:'HIKING<br>2027', cover:'hike', cat:'Program', scope:'Local', date:'10 Jan 2027 · 7:00 AM', place:'Bukit Mor, Muar', price:'Free (RSVP)', organizer:'JCI Muar', open:'Member, Alumni, Public', featured:true,
+  { id:2, title:'JCI Lutong GMM 1: Gratitude Bake', short:'GMM<br>BAKE', img:'ev-bake.jpg', cover:'gmm', cat:'Event', scope:'Local', date:'7 Feb 2027 · 2:00 PM', place:'JCI Lutong Secretariat', price:'RM30 – RM40', organizer:'JCI Lutong', open:'Member, Alumni',
+    about:'General members meeting followed by a festive Chinese New Year cookie baking session.', tickets:[['Member','RM30'],['Guest','RM40']] },
+  { id:3, title:'Gather for Sport: Hiking', short:'HIKING<br>2027', img:'ev-hike.jpg', cover:'hike', cat:'Program', scope:'Local', date:'10 Jan 2027 · 7:00 AM', place:'Bukit Mor, Muar', price:'Free (RSVP)', organizer:'JCI Muar', open:'Member, Alumni, Public', featured:true,
     about:'A morning hike to meet members from nearby LOs. Bring water and good shoes.', tickets:[['RSVP','Free']] },
-  { id:4, title:'Business Networking Night', short:'BIZ<br>NIGHT', cover:'biz', cat:'Program', scope:'Area', date:'20 Feb 2027 · 7:00 PM', place:'Petaling Jaya', price:'RM50', organizer:'JCI Area Central', open:'Member, Alumni',
-    about:'Short pitches and open networking for members looking for business partners.', tickets:[['Member','RM50']] },
+  { id:4, title:'Chinese New Year House Warming', short:'CNY<br>2027', img:'ev-cny.jpg', cover:'biz', cat:'Event', scope:'Area', date:'20 Feb 2027 · 7:00 PM', place:'Petaling Jaya', price:'RM50', organizer:'JCI Area Central', open:'Member, Alumni',
+    about:'Lo hei, house warming and networking to welcome the new year with members and partners.', tickets:[['Member','RM50']] },
   { id:5, title:'Public Speaking Workshop', short:'SPEAK<br>UP', cover:'speak', cat:'Skill Development', scope:'Local', date:'6 Mar 2027 · 9:00 AM', place:'JCI Penang Secretariat', price:'RM25', organizer:'JCI Penang', open:'Member, Alumni, Public',
     about:'Hands-on practice with feedback from certified JCI trainers.', tickets:[['Member','RM25'],['Public','RM45']] },
   { id:6, title:'Year-End Fellowship Night', short:'YEAR<br>END', cover:'biz', cat:'Event', scope:'Local', date:'27 Dec 2026 · 7:30 PM', place:'Kuching Waterfront', price:'RM45', organizer:'JCI Kuching', open:'Member, Alumni',
@@ -39,8 +39,8 @@ const events = [
     about:'Community project clearing litter along Damai Beach with local schools.', tickets:[['Volunteer','Free']] },
   { id:13, title:'Personal Branding Workshop', short:'BRAND<br>YOU', cover:'speak', cat:'Skill Development', scope:'Area', date:'29 Aug 2026 · 9:30 AM', place:'JCI Kuching Secretariat', price:'RM30', organizer:'JCI Area Sarawak', open:'Member, Alumni',
     about:'Build your LinkedIn profile, pitch and online presence in one morning.', tickets:[['Member','RM30']] },
-  { id:14, title:'Members Badminton Friendly', short:'BADMIN<br>TON', cover:'biz', cat:'Program', scope:'Local', date:'25 Jul 2026 · 3:00 PM', place:'Stadium Perpaduan, Kuching', price:'RM15', organizer:'JCI Kuching', open:'Member, Alumni',
-    about:'Friendly doubles games and refreshments for members and alumni.', tickets:[['Player','RM15']] },
+  { id:14, title:'Rise & Climb: GMM Bouldering Hangout', short:'RISE &amp;<br>CLIMB', img:'ev-climb.jpg', cover:'biz', cat:'Program', scope:'Local', date:'25 Jul 2026 · 2:00 PM', place:'Top Climb, MYY Mall', price:'RM15', organizer:'JCI Kuching', open:'Member, Alumni',
+    about:'General members meeting followed by a beginner-friendly bouldering session.', tickets:[['Player','RM15']] },
   { id:15, title:'Entrepreneur Sharing Session', short:'BIZ<br>TALK', cover:'gmm', cat:'Program', scope:'Local', date:'13 Jun 2026 · 2:00 PM', place:'Kuching Co-working Hub', price:'RM20', organizer:'JCI Kuching', open:'Member, Alumni, Public',
     about:'Three local founders share how they started and grew their businesses.', tickets:[['Member','RM20']] },
   { id:16, title:'New Members Orientation', short:'NEW<br>MEMBERS', cover:'toym', cat:'Event', scope:'Local', date:'18 Apr 2026 · 10:00 AM', place:'JCI Kuching Secretariat', price:'Free', organizer:'JCI Kuching', open:'New members',
@@ -178,6 +178,12 @@ const ICONS = {
   factory:'<path d="M2 20a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8l-7 5V8l-7 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2z"/>',
   leaf:'<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10z"/><path d="M2 21c0-3 1.9-5.4 5.2-6"/>',
   landmark:'<path d="M3 22h18M6 18v-7M10 18v-7M14 18v-7M18 18v-7M12 2l8 5H4z"/>',
+  idcard:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M7 21v-1a5 5 0 0 1 10 0v1"/>',
+  lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  star:'<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/>',
+  logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+  share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',
   grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>'
 };
 // Line icon for each industry in the Directory
@@ -201,7 +207,7 @@ function eventCard(e){
   const foot = reg
     ? `<span class="ticket-name">${past?'✓ Attended':'✓ Going'} · ${t[0]}</span>`
     : `${past?'<span class="ticket-name">Ended</span>':e.spots<=20?`<span class="spots">Only ${e.spots} spots left</span>`:'<span></span>'}<b class="card-price">${e.price}</b>`;
-  return `<article class="event-card ${cls}" onclick="openEvent(${e.id})"><div class="poster cover-${e.cover}">${e.short}</div><div class="event-info"><h3>${e.title}</h3><div class="meta"><span>${ic('calendar')}${e.date}</span><span>${ic('pin')}${e.place}</span></div><div class="card-foot">${foot}</div></div></article>`;
+  return `<article class="event-card ${cls}" onclick="openEvent(${e.id})">${e.img?`<div class="poster has-img" style="background-image:url(img/${e.img})"></div>`:`<div class="poster cover-${e.cover}">${e.short}</div>`}<div class="event-info"><h3>${e.title}</h3><div class="meta"><span>${ic('calendar')}${e.date}</span><span>${ic('pin')}${e.place}</span></div><div class="card-foot">${foot}</div></div></article>`;
 }
 
 // ---------- Pages ----------
@@ -311,15 +317,15 @@ function detail(){
     ? `<div class="action-bar registered"><div class="bar-info"><b>✓ You're going</b><small>${t[0]} ticket · ${t[1]}</small></div><button class="bar-btn ghost" onclick="openSheet('id')">Check-in Code</button></div>`
     : `<div class="action-bar"><div class="bar-info"><small>Price</small><b>${e.price}</b></div><button class="bar-btn" onclick="openRegister(${e.id})">Register Now</button></div>`;
   return `<section class="screen detail-screen">${header('Event Details','events')}
-    <div class="detail-hero cover-${e.cover}">${e.short}</div>
+    ${e.img?`<div class="detail-hero has-img" style="--img:url(img/${e.img})"><img src="img/${e.img}" alt="${e.title} poster"></div>`:`<div class="detail-hero cover-${e.cover}">${e.short}</div>`}
     <div class="detail">
       <div class="detail-tags"><span class="pill">${e.scope}</span><span class="pill soft">${e.cat}</span></div>
       <h1>${e.title}</h1><p class="organizer">Organized by ${e.organizer}</p>
       <div class="price-big">${e.price}</div>
-      <div class="info-line"><span>▣</span><div>${e.date}</div></div>
-      <div class="info-line"><span>⌖</span><div>${e.place}<br><span class="link" onclick="toast('Opening Google Maps / Waze (prototype)')">Open in Maps</span></div></div>
-      ${!isPast(e)&&!reg&&e.spots?`<div class="info-line"><span>◴</span><div>Registration closes ${e.closes}<br><span class="${e.spots<=20?'spots':'muted'}">${e.spots} spots left</span></div></div>`:''}
-      ${isPast(e)?'':`<div class="quick-actions"><button onclick="addToCalendar(${e.id})">▣ Add to Calendar</button><button onclick="shareEvent(${e.id})">⇪ Share</button></div>`}
+      <div class="info-line"><span>${ic('calendar')}</span><div>${e.date}</div></div>
+      <div class="info-line"><span>${ic('pin')}</span><div>${e.place}<br><span class="link" onclick="toast('Opening Google Maps / Waze (prototype)')">Open in Maps</span></div></div>
+      ${!isPast(e)&&!reg&&e.spots?`<div class="info-line"><span>${ic('clock')}</span><div>Registration closes ${e.closes}<br><span class="${e.spots<=20?'spots':'muted'}">${e.spots} spots left</span></div></div>`:''}
+      ${isPast(e)?'':`<div class="quick-actions"><button onclick="addToCalendar(${e.id})">${ic('calendar')}Add to Calendar</button><button onclick="shareEvent(${e.id})">${ic('share')}Share</button></div>`}
       <div class="detail-content"><h3>About</h3><p>${e.about}</p><h3>Open For</h3><p>${e.open}</p>
         <h3>Contact Organizer</h3>
         <div class="pic-card"><div class="avatar">${initials(picName)}</div><div><b>${picName}</b><small>${picRole} · ${e.organizer}</small></div><button onclick="openSheet('organizer')">Contact</button></div>
@@ -381,26 +387,26 @@ function idSheet(){
 }
 
 function more(){
-  const row = (fn,i,t,s='',end='<em>›</em>') => `<button class="more-row" onclick="${fn}"><i>${i}</i><span><b>${t}</b>${s?`<small>${s}</small>`:''}</span>${end}</button>`;
+  const row = (fn,i,t,s='',end='<em>›</em>') => `<button class="more-row" onclick="${fn}"><i>${ic(i)}</i><span><b>${t}</b>${s?`<small>${s}</small>`:''}</span>${end}</button>`;
   return `<section class="screen more-page"><div class="page-top"></div>
-    <div class="member-summary"><div class="settings-avatar">VC</div><div class="ms-text"><b>Vincent Chai</b><small>JCI Kuching · Member</small></div><button class="id-btn" onclick="openSheet('id')" aria-label="Show Digital ID">▣<small>Digital ID</small></button></div>
+    <div class="member-summary"><div class="settings-avatar">VC</div><div class="ms-text"><b>Vincent Chai</b><small>JCI Kuching · Member</small></div><button class="id-btn" onclick="openSheet('id')" aria-label="Show Digital ID">${ic('idcard')}<small>Digital ID</small></button></div>
     <div class="more-section"><div class="more-heading"><h2>JCI Malaysia</h2></div>
-      <button class="president-card" onclick="toast('National President message prototype')"><div class="leader-photo president-photo">NP</div><div><span>Power of ONE · National President</span><h3>National President's Message</h3><p class="preview">"This year we rise as one. Every LO, every member and every project adds up to lasting change in our communities…"</p><small class="read-more">Read full message ›</small></div></button>
-      <button class="president-card mt" onclick="toast('Area overview prototype')"><div class="leader-photo">AS</div><div><span>Your Area · Area Sarawak</span><h3>Area Overview</h3><p class="preview">Local organisations across the region working together on youth leadership, community projects and business networking…</p><small class="read-more">View area ›</small></div></button>
+      <button class="msg-card" onclick="toast('National President message prototype')"><img src="img/msg-president.jpg" alt="JCI Malaysia is a 5-Stars Premier Youth Organization. Message from the JCI Malaysia National President"></button>
+      <button class="msg-card" onclick="toast('Area overview prototype')"><img src="img/msg-area.jpg" alt="Overview of JCI Malaysia Area"></button>
     </div>
     <div class="more-section"><div class="more-heading"><h2>My JCI</h2></div><div class="explore-section">
-      ${row("go('profile')",'◧','My Business Profile','How members find you in the Directory')}
-      ${row('openMyEvents()','▦','My Events',`${state.registered.size} registered`)}
-      ${row("toast('My Trainings & Awards prototype')",'▣','My Trainings & Awards','Positions, trainings & certificates')}
-      ${row("go('shop')",'♧','JCIM Shop','Merchandise, cart & my orders')}
+      ${row("go('profile')",'idcard','My Business Profile','How members find you in the Directory')}
+      ${row('openMyEvents()','calendar','My Events',`${state.registered.size} registered`)}
+      ${row("toast('My Trainings & Awards prototype')",'award','My Trainings & Awards','Positions, trainings & certificates')}
+      ${row("go('shop')",'bag','JCIM Shop','Merchandise, cart & my orders')}
     </div></div>
     <div class="more-section"><div class="more-heading"><h2>Settings</h2></div><div class="explore-section">
-      ${row("toast('Security prototype')",'♙','Lock screen and security','Fingerprints, Touch ID')}
-      ${row('toggleNotifications()','♪','Get Notifications','',`<em class="toggle ${state.notifications?'on':''}"><b></b></em>`)}
-      ${row("toast('Appearance prototype')",'☼','Appearance','Light Theme')}
-      ${row("toast('Privacy & Terms prototype')",'▤','Privacy & Terms')}
-      ${row("toast('Rate the App prototype')",'☆','Rate the App')}
-      ${row("toast('Logout is disabled in this prototype')",'⇥','Logout','','')}
+      ${row("toast('Security prototype')",'lock','Lock screen and security','Fingerprints, Touch ID')}
+      ${row('toggleNotifications()','bell','Get Notifications','',`<em class="toggle ${state.notifications?'on':''}"><b></b></em>`)}
+      ${row("toast('Appearance prototype')",'sun','Appearance','Light Theme')}
+      ${row("toast('Privacy & Terms prototype')",'file','Privacy & Terms')}
+      ${row("toast('Rate the App prototype')",'star','Rate the App')}
+      ${row("toast('Logout is disabled in this prototype')",'logout','Logout','','')}
     </div></div>
   </section>`;
 }
