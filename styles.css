@@ -433,3 +433,11 @@ body,button,input,select,textarea{font-family:Roboto,-apple-system,BlinkMacSyste
 .info-line>span .ic{width:21px;height:21px;color:#4b5e6b;stroke-width:1.6}
 .quick-actions button{display:flex;align-items:center;justify-content:center;gap:6px}
 .quick-actions .ic{width:17px;height:17px}
+
+/* v6.0 — Events: two rows only; everything else in the Filter sheet */
+.fhead{font-size:14px;font-weight:700;color:#5b6a75;margin:16px 0 8px;text-transform:uppercase;letter-spacing:.3px}
+.fchips{display:flex;flex-wrap:wrap;gap:8px}
+.fchips .chip{background:#fff;border:1px solid #d5dde3;color:#2b3a45;border-radius:20px;padding:8px 14px;font-size:14px}
+.fchips .chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.active-filter{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 20px 0}
+.active-filter span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

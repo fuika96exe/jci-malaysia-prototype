@@ -3,7 +3,7 @@ const state = {
   page: 'home', tab: 'All', myOnly: false, eventId: 0,
   industry: null, profession: null, region: 0, cart: 0, notifications: false,
   toast: '', sheet: null, ticket: 0, registered: new Set([2,5,6,7,8,9,11,12,13,14,15,16]), myTicket: {2:0,5:0,6:0,7:0,8:0,9:0,11:0,12:0,13:0,14:0,15:0,16:0}, time: 'All',
-  scopes: new Set(), draftScopes: new Set(), myLO: false, renewed: true, readNotes: false, notesOpen: false
+  scopes: new Set(), cats: new Set(), price: 'Any', draft: null, myLO: false, renewed: true, readNotes: false, notesOpen: false
 };
 const MY_LO = 'JCI Kuching';
 
@@ -286,24 +286,32 @@ function eventGroups(list){
 }
 
 function eventsPage(){
-  // All Events never shows past events, so it only offers forward-looking ranges; My Events also has Past and All Time
-  // All Events: All / This Month / Next 3 Months. My Events: All Time / This Month / Next 3 Months / Past
-  const timeOptions = state.myOnly ? ['All Time','This Month','Next 3 Months','Past'] : ['All','This Month','Next 3 Months'];
+  // Two rows only: search (+ Filter) and All Events / My Events. Time, type, level and price live in the Filter sheet
+  const timeOptions = timeChoices();
   if(!timeOptions.includes(state.time)) state.time = timeOptions[0];
-  const list = events.filter(e=>(state.tab==='All'||e.cat===state.tab)&&(state.myOnly?isReg(e):!isPast(e)&&!isReg(e))&&timeFilters[state.time](e)&&(!state.scopes.size||state.scopes.has(e.scope)));
-  const nScopes = state.scopes.size;
+  const list = events.filter(e=>(state.myOnly?isReg(e):!isPast(e)&&!isReg(e))&&timeFilters[state.time](e)&&passesFilters(e));
+  const picked = activeFilters(), n = picked.length;
   return `<section class="screen"><div class="page-top"></div>
-    <div class="search-row"><label class="search">${ic('search')}<input placeholder="Search events…" oninput="liveSearch(this.value,'.event-card')"></label><button class="filter-button ${nScopes?'on':''}" onclick="openFilter()" aria-label="Filter by Local, Area or National">${ic('sliders')}${nScopes?`<b>${nScopes}</b>`:''}</button></div>
-    ${nScopes?`<div class="active-filter">Showing ${[...state.scopes].join(', ')} events <button onclick="state.scopes.clear();render(true)">Clear ×</button></div>`:''}
+    <div class="search-row"><label class="search">${ic('search')}<input placeholder="Search events…" oninput="liveSearch(this.value,'.event-card')"></label><button class="filter-button ${n?'on':''}" onclick="openFilter()" aria-label="Filter events">${ic('sliders')}${n?`<b>${n}</b>`:''}</button></div>
     <div class="segment"><button class="${state.myOnly?'':'on'}" onclick="setEventView(false)">All Events</button><button class="${state.myOnly?'on':''}" onclick="setEventView(true)">My Events (${state.registered.size})</button></div>
-    <div class="tabs">${['All','Program','Skill Development','Event','Project'].map(x=>`<button class="tab ${state.tab===x?'active':''}" onclick="state.tab='${x}';render(true)">${x}</button>`).join('')}</div>
-    <div class="chips small time-chips">${timeOptions.map(k=>`<button class="chip ${state.time===k?'on':''}" onclick="pickTime('${k}')">${k}</button>`).join('')}</div>
-    ${list.length?eventGroups(list):`<div class="empty">No events for this time range${state.myOnly?' in My Events':''}.</div>`}
+    ${n?`<div class="active-filter"><span>${picked.join(' · ')}</span><button onclick="clearFilters();render(true)">Clear ×</button></div>`:''}
+    ${list.length?eventGroups(list):`<div class="empty">No events match these filters${state.myOnly?' in My Events':''}.</div>`}
   </section>`;
 }
-// All Events opens on upcoming events; My Events opens on all time so past events show too
+const CATS = ['Program','Skill Development','Event','Project'];
+const isFree = e => /^Free/.test(e.price);
+// All Events never shows past events; My Events also has Past and All Time
+const timeChoices = () => state.myOnly ? ['All Time','This Month','Next 3 Months','Past'] : ['All','This Month','Next 3 Months'];
+const passesFilters = e => (!state.cats.size||state.cats.has(e.cat)) && (!state.scopes.size||state.scopes.has(e.scope)) && (state.price==='Any'||(state.price==='Free')===isFree(e));
+function activeFilters(){
+  const out = [];
+  if(state.time!==timeChoices()[0]) out.push(state.time);
+  out.push(...state.cats, ...state.scopes);
+  if(state.price!=='Any') out.push(state.price);
+  return out;
+}
+function clearFilters(){ state.time=timeChoices()[0]; state.cats.clear(); state.scopes.clear(); state.price='Any'; }
 function setEventView(mine){ state.myOnly=mine; state.time = mine?'All Time':'All'; render(true); }
-function pickTime(k){ state.time = k; render(true); }
 
 function detail(){
   const e = events[state.eventId], reg = isReg(e);
@@ -452,8 +460,18 @@ function cart(){
 function sheet(){
   if(!state.sheet) return '';
   let body = '';
-  // Filter = event level only (category and time already have their own rows on the page)
-  if(state.sheet==='filter') body = `<h2>Event Level</h2><p class="sheet-note">Show events organised by</p>${[['Local','Your LO and other LOs'],['Area','Area Sarawak and other areas'],['National','JCI Malaysia']].map(([x,s])=>`<label class="choice"><input type="checkbox" ${state.draftScopes.has(x)?'checked':''} onchange="this.checked?state.draftScopes.add('${x}'):state.draftScopes.delete('${x}')"> <span><b>${x}</b><small>${s}</small></span></label>`).join('')}<div class="sheet-actions"><button class="secondary" onclick="state.scopes.clear();closeSheet()">Clear</button><button class="primary" onclick="state.scopes=new Set(state.draftScopes);closeSheet()">Show events</button></div>`;
+  // Filter: when, type, level and price, all as chips; nothing changes until "Show events"
+  if(state.sheet==='filter'){
+    const d = state.draft;
+    const one = (key,opts) => `<div class="fchips">${opts.map(o=>`<button class="chip ${d[key]===o?'on':''}" onclick="state.draft.${key}='${o}';render(true)">${o}</button>`).join('')}</div>`;
+    const many = (key,opts) => `<div class="fchips">${opts.map(o=>`<button class="chip ${d[key].has(o)?'on':''}" onclick="toggleDraft('${key}','${o}')">${o}</button>`).join('')}</div>`;
+    body = `<h2>Filter Events</h2>
+      <h3 class="fhead">When</h3>${one('time',timeChoices())}
+      <h3 class="fhead">Type</h3>${many('cats',CATS)}
+      <h3 class="fhead">Organised by</h3>${many('scopes',['Local','Area','National'])}
+      <h3 class="fhead">Price</h3>${one('price',['Any','Free','Paid'])}
+      <div class="sheet-actions"><button class="secondary" onclick="clearFilters();closeSheet()">Clear</button><button class="primary" onclick="applyFilters()">Show events</button></div>`;
+  }
   if(state.sheet==='lo') body = `<h2>Contact ${loInfo.president}</h2><p class="sheet-note">LO President 2026 · ${MY_LO}</p>
     <button class="contact-row" onclick="toast('Opening WhatsApp (prototype)')"><i>✆</i><span><b>WhatsApp</b><small>Fastest reply</small></span><em>›</em></button>
     <button class="contact-row" onclick="toast('Opening email (prototype)')"><i>✉</i><span><b>Email</b><small>LO enquiries</small></span><em>›</em></button>`;
@@ -485,7 +503,9 @@ function openEvent(id){ state.eventId=id; go('detail'); }
 function openRegister(id){ state.eventId=id; state.ticket=0; state.sheet='register'; render(true); }
 function confirmRegister(){ state.registered.add(state.eventId); state.myTicket[state.eventId]=state.ticket; state.sheet=null; toast(`You're going: ${events[state.eventId].title}`); }
 function openSheet(name){ state.sheet=name; render(true); }
-function openFilter(){ state.draftScopes=new Set(state.scopes); openSheet('filter'); }
+function openFilter(){ state.draft={time:state.time,cats:new Set(state.cats),scopes:new Set(state.scopes),price:state.price}; openSheet('filter'); }
+function toggleDraft(key,o){ const s=state.draft[key]; s.has(o)?s.delete(o):s.add(o); render(true); }
+function applyFilters(){ const d=state.draft; state.time=d.time; state.cats=d.cats; state.scopes=d.scopes; state.price=d.price; closeSheet(); }
 function addToCalendar(id){ toast('Added to your calendar'); }
 function shareEvent(id){ const e=events[id]; if(navigator.share) navigator.share({title:e.title, text:e.title+' · '+e.date}).catch(()=>{}); else toast('Event link copied'); }
 function closeSheet(){ state.sheet=null; render(true); }
