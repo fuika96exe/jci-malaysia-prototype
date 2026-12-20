@@ -375,11 +375,14 @@ function dirResults(){
 
 function directory(){
   return `<section class="screen"><div class="page-top"></div>
-    <label class="directory-search search">${ic('search')}<input placeholder="Search name, company or service…" value="${(state.q||'').replace(/"/g,'&quot;')}" oninput="state.q=this.value;document.querySelector('#dir-results').innerHTML=dirResults()"></label>
-    <div class="chips small"><button class="chip lo-chip ${state.myLO?'on':''}" onclick="state.myLO=!state.myLO;render(true)">${ic('pin')}My LO</button>${regions.map((r,k)=>`<button class="chip ${!state.myLO&&state.region===k?'on':''}" onclick="state.myLO=false;state.region=${k};render(true)">${r==='All'?'All Areas':r}</button>`).join('')}</div>
+    <div class="search-row"><label class="search">${ic('search')}<input placeholder="Search name, company or service…" value="${(state.q||'').replace(/"/g,'&quot;')}" oninput="state.q=this.value;document.querySelector('#dir-results').innerHTML=dirResults()"></label><button class="filter-button ${areaPicked()?'on':''}" onclick="openSheet('area')" aria-label="Filter by area">${ic('sliders')}${areaPicked()?'<b>1</b>':''}</button></div>
+    ${areaPicked()?`<div class="active-filter"><span>Showing ${areaPicked()}</span><button onclick="state.myLO=false;state.region=0;render(true)">Clear ×</button></div>`:''}
     <div id="dir-results">${dirResults()}</div>
   </section>`;
 }
+// The area filter lives in a sheet now (like Events); the page itself is just search + industries
+const areaPicked = () => state.myLO ? MY_LO+' members' : state.region ? 'Area '+regions[state.region] : '';
+function pickArea(lo,k){ state.myLO=lo; state.region=k; state.sheet=null; render(true); }
 function toggleIndustry(k){ state.industry = state.industry===k ? null : k; render(true); }
 function pickProfession(p){ state.profession=p; render(true); if(p) document.querySelector('.screen').scrollTop=0; }
 
@@ -472,6 +475,9 @@ function sheet(){
       <h3 class="fhead">Price</h3>${one('price',['Any','Free','Paid'])}
       <div class="sheet-actions"><button class="secondary" onclick="clearFilters();closeSheet()">Clear</button><button class="primary" onclick="applyFilters()">Show events</button></div>`;
   }
+  if(state.sheet==='area') body = `<h2>Filter Members</h2><h3 class="fhead">Show members from</h3>
+    <div class="fchips"><button class="chip ${state.myLO?'on':''}" onclick="pickArea(true,0)">My LO · ${MY_LO}</button></div>
+    <div class="fchips mt">${regions.map((r,k)=>`<button class="chip ${!state.myLO&&state.region===k?'on':''}" onclick="pickArea(false,${k})">${r==='All'?'All Areas':r}</button>`).join('')}</div>`;
   if(state.sheet==='lo') body = `<h2>Contact ${loInfo.president}</h2><p class="sheet-note">LO President 2026 · ${MY_LO}</p>
     <button class="contact-row" onclick="toast('Opening WhatsApp (prototype)')"><i>✆</i><span><b>WhatsApp</b><small>Fastest reply</small></span><em>›</em></button>
     <button class="contact-row" onclick="toast('Opening email (prototype)')"><i>✉</i><span><b>Email</b><small>LO enquiries</small></span><em>›</em></button>`;
